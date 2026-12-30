@@ -38,3 +38,52 @@ p {
   color: #aab7ce;
   line-height: 1.6;
 }
+
+.tools,
+.account {
+  margin-top: 35px;
+  padding: 25px;
+  background: #111a2e;
+  border: 1px solid #263a5b;
+  border-radius: 16px;
+}
+
+.tools h2,
+.account h2 {
+  margin-bottom: 18px;
+  color: #75b5ff;
+}
+
+.tools p {
+  margin: 10px 0;
+}
+
+button {
+  background: #1769e0;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  margin: 8px;
+  border-radius: 9px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3287ff;
+}
+
+@media (max-width: 600px) {
+  main {
+    margin: 35px auto;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  button {
+    width: 100%;
+    margin: 7px 0;
+  }
+}
