@@ -1,0 +1,40 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080d1c;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #26324a;
+}
+
+.logo {
+  color: #62a5ff;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 900px;
+  margin: 70px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+p {
+  color: #aab7ce;
+  line-height: 1.6;
+}
