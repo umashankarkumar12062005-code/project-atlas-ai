@@ -43,3 +43,16 @@ class AtlasAgent:
     def __init__(self):
         self.name = "ATLAS AI"
         self.brain = AIBrain()
+
+        self.registry = ConnectorRegistry()
+        self.web = WebConnector()
+        self.registry.register(self.web)
+
+class AtlasAgent:
+    def __init__(self):
+        self.name = "ATLAS AI"
+        self.brain = AIBrain()
+
+        self.registry = ConnectorRegistry()
+        self.web = WebConnector()
+        self.registry.register(self.web)
