@@ -1,142 +1,537 @@
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    updateProfile
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyA3EpBOX1UJGZLZ9TJnm35p9GsmVQRd7zc",
-    authDomain: "atlas-ai-7aac2.firebaseapp.com",
-    projectId: "atlas-ai-7aac2",
-    storageBucket: "atlas-ai-7aac2.firebasestorage.app",
-    messagingSenderId: "722635878643",
-    appId: "1:722635878643:web:590a2f80588b3d0eedc786",
-    measurementId: "G-FSG1JHHF1S"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-
-  // Status update
-  setTimeout(() => {
-    const pill = document.getElementById("statusPill");
-    if (pill) pill.textContent = "● System Online";
-  }, 1000);
-
-  // Auth State Check (login hai ya nahi)
-  onAuthStateChanged(auth, (user) => {
-    const navActions = document.getElementById("navActions");
-    if (!navActions) return;
-    if (user) {
-      const name = user.displayName ? user.displayName.split(" ")[0] : "User";
-      navActions.innerHTML = `
-        <span class="user-badge">Hi, ${name}</span>
-        <button class="btn" id="logoutBtn">Log Out</button>
-      `;
-      document.getElementById("logoutBtn").onclick = () => signOut(auth);
-    } else {
-      navActions.innerHTML = `
-        <button class="btn" onclick="openModal('signin')">Sign In</button>
-        <button class="btn btn-primary" onclick="openModal('signup')">Create Account</button>
-      `;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATLAS AI — Your Intelligence Platform</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --border: #222c42;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
     }
-  });
 
-  // Real Sign Up
-  window.handleSignUp = async (e) => {
-    e.preventDefault();
-    const name = document.getElementById("suName").value.trim();
-    const email = document.getElementById("suEmail").value.trim();
-    const password = document.getElementById("suPassword").value;
-
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(cred.user, { displayName: name });
-      showAuthMsg("Account ban gaya!", "success");
-      setTimeout(window.closeModal, 700);
-    } catch (err) {
-      showAuthMsg(err.message, "error");
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-  };
 
-  // Real Sign In
-  window.handleSignIn = async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("siEmail").value.trim();
-    const password = document.getElementById("siPassword").value;
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      showAuthMsg("Login successful!", "success");
-      setTimeout(window.closeModal, 600);
-    } catch (err) {
-      showAuthMsg("Galat email ya password.", "error");
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
     }
-  };
 
-  // Modal helpers (global scope)
-  window.openModal = (mode) => {
-    document.getElementById("authModal").classList.add("open");
-    window.switchAuthTab(mode);
-  };
-  window.closeModal = () => {
-    document.getElementById("authModal").classList.remove("open");
-    document.getElementById("authMsg").textContent = "";
-  };
-  window.switchAuthTab = (mode) => {
-    document.getElementById("authMsg").textContent = "";
-    const isSignIn = mode === "signin";
-    document.getElementById("tabSignIn").classList.toggle("active", isSignIn);
-    document.getElementById("tabSignUp").classList.toggle("active", !isSignIn);
-    document.getElementById("signInForm").classList.toggle("hidden", !isSignIn);
-    document.getElementById("signUpForm").classList.toggle("hidden", isSignIn);
-  };
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-  function showAuthMsg(text, type) {
-    const msg = document.getElementById("authMsg");
-    msg.textContent = text;
-    msg.className = "auth-msg " + type;
-  }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
 
-  // Close modal on outside click
-  const modal = document.getElementById("authModal");
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) window.closeModal();
+    .logo span { color: var(--accent); }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-google {
+      width: 100%;
+      background: #fff;
+      color: #111827;
+      border: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-google:hover { background: #e5e7eb; }
+
+    .user-badge {
+      font-size: 0.9rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      margin-bottom: 16px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+
+    /* Modules Section */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .module-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      min-height: 180px;
+    }
+
+    .module-panel h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .module-panel p {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .modal-tabs button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: #1c2538;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .modal-tabs button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .auth-msg {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .auth-msg.error { color: #f87171; }
+    .auth-msg.success { color: var(--success); }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">ATLAS <span>AI</span></div>
+    <div class="nav-actions" id="navActions">
+      <button class="btn" onclick="openModal('signin')">Sign In</button>
+      <button class="btn btn-primary" onclick="openModal('signup')">Create Account</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="status-pill" id="statusPill">● System Initializing...</div>
+    <h1>Your Intelligence. One Platform.</h1>
+    <p>Research, Create, Code and Automate with ATLAS AI.</p>
+  </section>
+
+  <!-- Modules -->
+  <main class="container">
+    <h2 class="section-title">Explore ATLAS</h2>
+    <div class="tabs" id="moduleTabs"></div>
+    <div class="module-panel" id="modulePanel"></div>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <div class="modal-tabs">
+        <button id="tabSignIn" class="active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button id="tabSignUp" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <!-- Google Sign In -->
+      <button type="button" class="btn btn-google" onclick="handleGoogleSignIn()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">— OR —</div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm" onsubmit="handleSignIn(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="siEmail" required placeholder="aapka@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="siPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="hidden" onsubmit="handleSignUp(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="suName" required placeholder="Aapka Naam" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="suEmail" required placeholder="aapka@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="suPassword" required minlength="6" placeholder="Min 6 characters" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3EpBOX1UJGZLZ9TJnm35p9GsmVQRd7zc",
+      authDomain: "atlas-ai-7aac2.firebaseapp.com",
+      projectId: "atlas-ai-7aac2",
+      storageBucket: "atlas-ai-7aac2.firebasestorage.app",
+      messagingSenderId: "722635878643",
+      appId: "1:722635878643:web:590a2f80588b3d0eedc786",
+      measurementId: "G-FSG1JHHF1S"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Status update
+    setTimeout(() => {
+      const pill = document.getElementById("statusPill");
+      if (pill) pill.textContent = "● System Online";
+    }, 1000);
+
+    // Auth State Check
+    onAuthStateChanged(auth, (user) => {
+      const navActions = document.getElementById("navActions");
+      if (!navActions) return;
+      if (user) {
+        const name = user.displayName ? user.displayName.split(" ")[0] : "User";
+        navActions.innerHTML = `
+          <span class="user-badge">Hi, ${name}</span>
+          <button class="btn" id="logoutBtn">Log Out</button>
+        `;
+        document.getElementById("logoutBtn").onclick = () => signOut(auth);
+      } else {
+        navActions.innerHTML = `
+          <button class="btn" onclick="openModal('signin')">Sign In</button>
+          <button class="btn btn-primary" onclick="openModal('signup')">Create Account</button>
+        `;
+      }
     });
-  }
 
-  // Module tabs code
-  const modules = [
-    { id: "chat", name: "AI Chat", desc: "Ask questions, brainstorm ideas, write scripts, or get instant explanations in one conversational workspace.", status: "Ready for API Integration" },
-    { id: "research", name: "Deep Research", desc: "Analyze topics deeply, summarize long articles, and gather structured insights without tab overload.", status: "Planned Module" },
-    { id: "coding", name: "Coding", desc: "Generate HTML, CSS, JavaScript, or debug errors quickly with clean, ready-to-use code snippets.", status: "Ready for API Integration" },
-    { id: "image", name: "Image Studio", desc: "Create thumbnails, social media graphics, and visual concepts directly from text prompts.", status: "Planned Module" },
-    { id: "video", name: "Video Studio", desc: "Turn scripts and ideas into short-form video concepts, scenes, and editing workflows.", status: "Planned Module" },
-    { id: "automation", name: "Automation", desc: "Connect repetitive tasks and build simple workflows to save time every day.", status: "Planned Module" },
-    { id: "streaming", name: "Live Streaming", desc: "Real-time AI assistance for live sessions, Q&A management, and content overlays.", status: "Planned Module" },
-    { id: "translator", name: "Translator", desc: "Translate text accurately across Hindi, English, and regional languages with natural tone.", status: "Ready for API Integration" }
-  ];
+    // Google Sign In
+    window.handleGoogleSignIn = async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showAuthMsg("Google login successful!", "success");
+        setTimeout(window.closeModal, 600);
+      } catch (err) {
+        showAuthMsg(err.message, "error");
+      }
+    };
 
-  const tabsEl = document.getElementById("moduleTabs");
-  const panelEl = document.getElementById("modulePanel");
-  function renderModule(id) {
-    const mod = modules.find(m => m.id === id);
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.id === id));
-    panelEl.innerHTML = `<h3>${mod.name}</h3><p>${mod.desc}</p><span class="module-tag">${mod.status}</span>`;
-  }
-  modules.forEach((mod, i) => {
-    const btn = document.createElement("button");
-    btn.className = "tab-btn" + (i === 0 ? " active" : "");
-    btn.dataset.id = mod.id;
-    btn.textContent = mod.name;
-    btn.onclick = () => renderModule(mod.id);
-    tabsEl.appendChild(btn);
-  });
-  renderModule(modules[0].id);
-</script>
+    // Email Sign Up
+    window.handleSignUp = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("suName").value.trim();
+      const email = document.getElementById("suEmail").value.trim();
+      const password = document.getElementById("suPassword").value;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        showAuthMsg("Account ban gaya!", "success");
+        setTimeout(window.closeModal, 700);
+      } catch (err) {
+        showAuthMsg(err.message, "error");
+      }
+    };
+
+    // Email Sign In
+    window.handleSignIn = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("siEmail").value.trim();
+      const password = document.getElementById("siPassword").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showAuthMsg("Login successful!", "success");
+        setTimeout(window.closeModal, 600);
+      } catch (err) {
+        showAuthMsg("Galat email ya password.", "error");
+      }
+    };
+
+    // Modal helpers
+    window.openModal = (mode) => {
+      document.getElementById("authModal").classList.add("open");
+      window.switchAuthTab(mode);
+    };
+    window.closeModal = () => {
+      document.getElementById("authModal").classList.remove("open");
+      document.getElementById("authMsg").textContent = "";
+    };
+    window.switchAuthTab = (mode) => {
+      document.getElementById("authMsg").textContent = "";
+      const isSignIn = mode === "signin";
+      document.getElementById("tabSignIn").classList.toggle("active", isSignIn);
+      document.getElementById("tabSignUp").classList.toggle("active", !isSignIn);
+      document.getElementById("signInForm").classList.toggle("hidden", !isSignIn);
+      document.getElementById("signUpForm").classList.toggle("hidden", isSignIn);
+    };
+
+    function showAuthMsg(text, type) {
+      const msg = document.getElementById("authMsg");
+      msg.textContent = text;
+      msg.className = "auth-msg " + type;
+    }
+
+    const modal = document.getElementById("authModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) window.closeModal();
+      });
+    }
+
+    // Module tabs code
+    const modules = [
+      { id: "chat", name: "AI Chat", desc: "Ask questions, brainstorm ideas, write scripts, or get instant explanations in one conversational workspace.", status: "Ready for API Integration" },
+      { id: "research", name: "Deep Research", desc: "Analyze topics deeply, summarize long articles, and gather structured insights without tab overload.", status: "Planned Module" },
+      { id: "coding", name: "Coding", desc: "Generate HTML, CSS, JavaScript, or debug errors quickly with clean, ready-to-use code snippets.", status: "Ready for API Integration" },
+      { id: "image", name: "Image Studio", desc: "Create thumbnails, social media graphics, and visual concepts directly from text prompts.", status: "Planned Module" },
+      { id: "video", name: "Video Studio", desc: "Turn scripts and ideas into short-form video concepts, scenes, and editing workflows.", status: "Planned Module" },
+      { id: "automation", name: "Automation", desc: "Connect repetitive tasks and build simple workflows to save time every day.", status: "Planned Module" },
+      { id: "streaming", name: "Live Streaming", desc: "Real-time AI assistance for live sessions, Q&A management, and content overlays.", status: "Planned Module" },
+      { id: "translator", name: "Translator", desc: "Translate text accurately across Hindi, English, and regional languages with natural tone.", status: "Ready for API Integration" }
+    ];
+
+    const tabsEl = document.getElementById("moduleTabs");
+    const panelEl = document.getElementById("modulePanel");
+    function renderModule(id) {
+      const mod = modules.find(m => m.id === id);
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.id === id));
+      panelEl.innerHTML = `<h3>${mod.name}</h3><p>${mod.desc}</p><span class="module-tag">${mod.status}</span>`;
+    }
+    modules.forEach((mod, i) => {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (i === 0 ? " active" : "");
+      btn.dataset.id = mod.id;
+      btn.textContent = mod.name;
+      btn.onclick = () => renderModule(mod.id);
+      tabsEl.appendChild(btn);
+    });
+    renderModule(modules[0].id);
+  </script>
+</body>
+</html>
