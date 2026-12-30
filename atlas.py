@@ -38,3 +38,8 @@ if __name__ == "__main__":
         print("\nATLAS:", error)
 from integrations.registry import ConnectorRegistry
 from integrations.web_connector import WebConnector
+
+class AtlasAgent:
+    def __init__(self):
+        self.name = "ATLAS AI"
+        self.brain = AIBrain()
