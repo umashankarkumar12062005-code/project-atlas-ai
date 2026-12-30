@@ -1,0 +1,28 @@
+from integrations.base import BaseConnector
+from core.web_research import WebResearch
+
+
+class WebConnector(BaseConnector):
+
+    def __init__(self):
+        self.research = WebResearch()
+        self.connected = False
+
+    def connect(self):
+        self.connected = True
+        return True
+
+    def execute(self, task):
+        if not self.connected:
+            self.connect()
+
+        return self.research.search(task)
+
+    def disconnect(self):
+        self.connected = False
+
+    def status(self):
+        return {
+            "name": "Web Research",
+            "connected": self.connected
+        }
