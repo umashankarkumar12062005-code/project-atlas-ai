@@ -36,3 +36,5 @@ if __name__ == "__main__":
         print("\nATLAS:", atlas.think(task))
     except Exception as error:
         print("\nATLAS:", error)
+from integrations.registry import ConnectorRegistry
+from integrations.web_connector import WebConnector
