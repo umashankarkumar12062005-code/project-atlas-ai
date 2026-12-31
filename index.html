@@ -849,6 +849,14 @@
       return sessions.find(s => s.id === currentSessionId);
     }
 
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "hi-IN";
+      window.speechSynthesis.speak(u);
+    }
+
     function renderMessages() {
       const box = document.getElementById("messages");
       const session = getCurrentSession();
@@ -894,6 +902,7 @@
           d.querySelector(".ai-text").textContent = m.text;
           const act = document.createElement("div");
           act.className = "ai-actions";
+
           const copyBtn = document.createElement("button");
           copyBtn.className = "ai-act-btn";
           copyBtn.textContent = "Copy";
@@ -902,7 +911,14 @@
             copyBtn.textContent = "Copied!";
             setTimeout(() => copyBtn.textContent = "Copy", 1200);
           };
+
+          const speakBtn = document.createElement("button");
+          speakBtn.className = "ai-act-btn";
+          speakBtn.textContent = "🔊 Listen";
+          speakBtn.onclick = () => speakText(m.text);
+
           act.appendChild(copyBtn);
+          act.appendChild(speakBtn);
           d.appendChild(act);
           wrap.appendChild(d);
         } else {
