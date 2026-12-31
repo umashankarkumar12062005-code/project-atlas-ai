@@ -9,10 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #000000;
-      --surface: #121215;
-      --surface-2: #1c1c22;
-      --border: #2a2a33;
+      --bg: #070709;
+      --surface: #121216;
+      --surface-2: #1c1c24;
+      --border: #272732;
       --text: #f4f4f5;
       --muted: #9ca3af;
       --accent: #3b82f6;
@@ -36,22 +36,25 @@
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at top, #1e1b4b 0%, #050507 70%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; transition: opacity 0.4s ease, visibility 0.4s ease;
+      text-align: center; padding: 24px; transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #nyOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #fireworks { position: absolute; inset: 0; pointer-events: none; }
+    .ny-content { position: relative; z-index: 2; max-width: 440px; }
     .ny-badge {
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: rgba(59,130,246,0.16); border: 1px solid rgba(59,130,246,0.38); color: #93c5fd; margin-bottom: 16px;
     }
     .ny-title {
       font-size: 38px; font-weight: 800; line-height: 1.15; margin-bottom: 12px;
       background: linear-gradient(135deg, #fff, #93c5fd, #c4b5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .ny-sub { color: #a1a1aa; font-size: 14.5px; max-width: 420px; line-height: 1.6; margin-bottom: 26px; }
+    .ny-sub { color: #a1a1aa; font-size: 14.5px; line-height: 1.6; margin-bottom: 26px; }
     .ny-btn {
       padding: 13px 32px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff; font-size: 15.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(59,130,246,0.35);
     }
 
     /* Layout */
@@ -73,40 +76,45 @@
       display: grid; place-items: center;
     }
     .sb-item {
-      width: 100%; padding: 10px 10px; border-radius: 10px; border: none; background: transparent;
-      color: var(--text); font-size: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;
+      width: 100%; padding: 9px 10px; border-radius: 10px; border: none; background: transparent;
+      color: var(--text); font-size: 13.5px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;
     }
     .sb-item:hover { background: var(--surface-2); }
     .sb-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 14px 8px 6px; font-weight: 600; }
     .chat-list { display: flex; flex-direction: column; gap: 2px; }
     .chat-item {
-      padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+      padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13.5px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .chat-item.active, .chat-item:hover { background: var(--surface-2); color: var(--text); }
     .sb-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .fab-chat {
       background: #2563eb; color: #fff; border: none; border-radius: 999px;
-      padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
 
     /* Main */
     .main { flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative; }
     .topbar {
       height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
-      background: var(--bg); border-bottom: 1px solid transparent;
+      background: var(--bg); border-bottom: 1px solid var(--border);
     }
     .topbar-left, .topbar-right { display: flex; align-items: center; gap: 6px; }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 10px; border: none; background: transparent;
+      width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent;
       color: var(--text); cursor: pointer; display: grid; place-items: center;
     }
     .icon-btn:hover { background: var(--surface-2); }
     .model-trigger {
-      background: transparent; border: none; color: var(--text); font-size: 16px; font-weight: 600;
+      background: transparent; border: none; color: var(--text); font-size: 15.5px; font-weight: 600;
       padding: 6px 8px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
     .model-trigger:hover { background: var(--surface-2); }
+    .avatar-btn {
+      width: 30px; height: 30px; border-radius: 999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 700; font-size: 12px;
+      display: grid; place-items: center;
+    }
 
     /* Messages */
     .messages { flex: 1; overflow-y: auto; padding: 16px 16px 140px; display: flex; flex-direction: column; gap: 18px; }
@@ -116,11 +124,11 @@
       background: linear-gradient(135deg, #3b82f6, #ef4444, #f59e0b, #10b981);
       clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
     }
-    .empty-state h2 { font-size: 28px; font-weight: 600; margin-bottom: 24px; line-height: 1.25; }
+    .empty-state h2 { font-size: 26px; font-weight: 600; margin-bottom: 22px; line-height: 1.25; }
     .prompt-list { display: flex; flex-direction: column; gap: 10px; text-align: left; }
     .prompt-card {
       padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
-      font-size: 14px; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 12px;
+      font-size: 14px; color: var(--text); cursor: pointer;
     }
     .prompt-card:hover { background: var(--surface-2); }
 
@@ -132,18 +140,18 @@
       white-space: pre-wrap; word-wrap: break-word;
     }
     .msg.user .bubble { background: var(--surface-2); border-bottom-right-radius: 6px; }
-    .msg.bot .bubble { background: transparent; padding: 6px 2px; }
+    .msg.bot .bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
     .bubble img { width: 100%; max-width: 420px; border-radius: 14px; margin-top: 8px; display: block; }
     .dl-link { display: inline-block; margin-top: 6px; font-size: 12.5px; color: #60a5fa; text-decoration: none; font-weight: 600; }
 
     /* Gemini Action Bar */
-    .action-bar { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .action-bar { display: flex; align-items: center; gap: 2px; margin-top: 2px; }
     .act-btn {
-      width: 34px; height: 34px; border-radius: 999px; border: none; background: transparent;
+      width: 32px; height: 32px; border-radius: 999px; border: none; background: transparent;
       color: var(--muted); cursor: pointer; display: grid; place-items: center;
     }
     .act-btn:hover { background: var(--surface-2); color: var(--text); }
-    .ai-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 2px; }
+    .ai-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     /* Input Pill */
     .composer-wrap {
@@ -163,10 +171,11 @@
       color: var(--text); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
     }
     .c-btn:hover { background: var(--surface-2); }
-    .c-btn.recording { background: var(--danger); color: #fff; }
-    .c-btn.live { background: #1e3a8a; color: #fff; }
+    .c-btn.recording { background: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+    .c-btn.live { background: #2563eb; color: #fff; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
-    /* Bottom Sheets / Modals */
+    /* Bottom Sheets & Modals */
     .sheet-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none;
       align-items: flex-end; justify-content: center; z-index: 200;
@@ -206,14 +215,21 @@
 
   <!-- Splash Overlay -->
   <div id="nyOverlay">
-    <div class="ny-badge">ATLAS AI • v9.0 Master</div>
-    <h1 class="ny-title">Welcome to<br>ATLAS AI</h1>
-    <p class="ny-sub">Built by Umashankar Kumar • Powered by Gemini. Full suite with your personal voice intro, multilingual mic, clean images & complete settings.</p>
-    <button class="ny-btn" onclick="dismissSplash()">Start Chatting →</button>
+    <canvas id="fireworks"></canvas>
+    <div class="ny-content">
+      <div class="ny-badge">ATLAS AI • Final Master</div>
+      <h1 class="ny-title">Welcome to<br>ATLAS AI</h1>
+      <p class="ny-sub">Built by Umashankar Kumar • Powered by Gemini. Real Camera/Photos, multilingual voice, clean images & complete settings.</p>
+      <button class="ny-btn" onclick="dismissSplash()">Start Chatting →</button>
+    </div>
   </div>
 
   <!-- Personal Recorded Voice Intro -->
   <audio id="introAudio" src="Welcome.mp3" preload="auto"></audio>
+
+  <!-- Real Phone Camera & Photos Inputs -->
+  <input type="file" id="realCameraInput" accept="image/*" capture="environment" style="display:none" />
+  <input type="file" id="realPhotosInput" accept="image/*" style="display:none" />
 
   <div class="app">
     <!-- Sidebar -->
@@ -225,7 +241,9 @@
           </div>
           <span>ATLAS AI</span>
         </div>
-        <button class="icon-btn" onclick="toggleSidebar()" aria-label="Close">✕</button>
+        <button class="icon-btn" onclick="toggleSidebar()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <button class="sb-item" onclick="quickNav('Library')">Library</button>
@@ -238,7 +256,7 @@
       <button class="sb-item" onclick="quickNav('Coding mode')">Coding</button>
 
       <div class="sb-section">Notebooks</div>
-      <button class="sb-item" onclick="createNotebook()">＋ New notebook</button>
+      <button class="sb-item" onclick="createNotebook()">+ New notebook</button>
       <div id="notebookList"></div>
 
       <div class="sb-section">All Chats</div>
@@ -248,7 +266,10 @@
         <button class="icon-btn" onclick="openSheet('settingsSheet')" title="Settings">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button class="fab-chat" onclick="newChat()">✎ Chat</button>
+        <button class="fab-chat" onclick="newChat()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Chat
+        </button>
       </div>
     </aside>
 
@@ -260,12 +281,15 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
           </button>
           <button class="model-trigger" onclick="openSheet('modelSheet')">
-            <span id="modelLabel">ATLAS Helium</span> ▾
+            <span id="modelLabel">ATLAS Helium</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
         </div>
         <div class="topbar-right">
-          <button class="icon-btn" onclick="newChat()" title="New Chat">✎</button>
-          <button class="icon-btn" onclick="openSheet('chatMenuSheet')" title="More">⋯</button>
+          <button class="icon-btn" onclick="openSheet('chatMenuSheet')" title="More">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <button class="avatar-btn" onclick="openSheet('authModal')" id="avatarBtn" title="Account">U</button>
         </div>
       </header>
 
@@ -280,25 +304,23 @@
           <button class="c-btn" id="micBtn" onclick="toggleMic()" title="Mic">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
           </button>
-          <button class="c-btn live" onclick="sendOrLive()" title="Send / Voice">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <button class="c-btn live" onclick="sendOrLive()" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- 1. Plus (+) Tools Sheet -->
+  <!-- 1. Plus (+) Tools Bottom Sheet -->
   <div class="sheet-bg" id="plusSheet" onclick="if(event.target===this)closeSheets()">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="tile-row">
-        <div class="tile" onclick="closeSheets();alert('Photos picker ready')">Photos</div>
-        <div class="tile" onclick="closeSheets();alert('Camera ready')">Camera</div>
-        <div class="tile" onclick="closeSheets();alert('Avatar studio')">Avatar</div>
-        <div class="tile" onclick="closeSheets();alert('Drive connected')">Drive</div>
+        <div class="tile" onclick="closeSheets();document.getElementById('realPhotosInput').click()">Photos</div>
+        <div class="tile" onclick="closeSheets();document.getElementById('realCameraInput').click()">Camera</div>
         <div class="tile" onclick="closeSheets();createNotebook()">Notebooks</div>
-        <div class="tile" onclick="closeSheets();alert('Map ready')">Map</div>
+        <div class="tile" onclick="closeSheets();openSheet('imgModal')">Images</div>
       </div>
       <div class="opt" onclick="closeSheets();openSheet('imgModal')"><div><b>Create images</b><small>Visualise and edit (no watermark)</small></div></div>
       <div class="opt" onclick="closeSheets();quickAsk('Write a short cinematic video script for: ')"><div><b>Create videos</b><small>Bring ideas to life</small></div></div>
@@ -330,11 +352,8 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="opt" onclick="closeSheets();shareCurrentChat()"><div><b>Share conversation</b></div></div>
-      <div class="opt" onclick="closeSheets();alert('Chat pinned!')"><div><b>Pin</b></div></div>
       <div class="opt" onclick="closeSheets();createNotebook()"><div><b>Add to notebook</b></div></div>
       <div class="opt" onclick="closeSheets();renameCurrentChat()"><div><b>Rename</b></div></div>
-      <div class="opt" onclick="closeSheets();alert('ATLAS AI Help — built by Umashankar Kumar')"><div><b>Help</b></div></div>
-      <div class="opt" onclick="closeSheets();alert('Feedback noted. Thank you!')"><div><b>Feedback</b></div></div>
       <div class="opt" onclick="closeSheets();deleteCurrentChat()"><div><b style="color:#ef4444">Delete</b></div></div>
     </div>
   </div>
@@ -344,11 +363,7 @@
     <div class="sheet">
       <h3 style="margin-bottom:10px;">Settings</h3>
       <div class="field">
-        <label>Manage Account (Google / GitHub / Name)</label>
-        <input type="text" id="userNameInput" placeholder="Umashankar Kumar" />
-      </div>
-      <div class="field">
-        <label>Gemini API Key</label>
+        <label>Gemini API Key (from aistudio.google.com)</label>
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
       </div>
       <div class="field">
@@ -394,7 +409,30 @@
     </div>
   </div>
 
-  <!-- 5. Image Generation Modal (Gemini Imagen) -->
+  <!-- 5. Login / Create Account Modal -->
+  <div class="sheet-bg center" id="authModal" onclick="if(event.target===this)closeSheets()">
+    <div class="sheet" style="max-width:400px;">
+      <h3 id="authTitle" style="margin-bottom:6px;">Sign in to ATLAS AI</h3>
+      <button class="btn btn-ghost" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;background:#fff;color:#111;" onclick="googleLogin()">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="field">
+        <label id="authNameLbl" style="display:none;">Full Name</label>
+        <input type="text" id="authName" placeholder="Your Name" style="display:none;" />
+        <label>Email</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" />
+        <label>Password</label>
+        <input type="password" id="authPass" placeholder="••••••••" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="emailAuth()" id="authSubmitBtn">Sign In</button>
+        <button class="btn btn-ghost" onclick="toggleAuthMode()" id="authToggleBtn">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Image Generation Modal -->
   <div class="sheet-bg center" id="imgModal" onclick="if(event.target===this)closeSheets()">
     <div class="sheet">
       <h3 style="margin-bottom:8px;">Create Image (No Watermark)</h3>
@@ -419,13 +457,39 @@
   </div>
 
   <script>
-    // Auto recover chats v3 -> v9
+    // Fireworks
+    const canvas = document.getElementById("fireworks"), ctx = canvas.getContext("2d");
+    let particles = [], animId;
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeCanvas); resizeCanvas();
+    function spawnSpark() {
+      const x = Math.random() * canvas.width, y = Math.random() * canvas.height * 0.5;
+      const color = ["#60a5fa", "#a78bfa", "#34d399", "#fbbf24"][Math.floor(Math.random() * 4)];
+      for (let i = 0; i < 16; i++) {
+        const a = (Math.PI * 2 * i) / 16, sp = Math.random() * 2.2 + 1;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 55, color });
+      }
+    }
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.04) spawnSpark();
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life--;
+        ctx.globalAlpha = p.life / 55; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      animId = requestAnimationFrame(loop);
+    }
+    loop();
+
+    // Auto recover chats v3 -> v10
     function loadChats() {
-      let c = JSON.parse(localStorage.getItem("atlas_chats_v9") || "[]");
+      let c = JSON.parse(localStorage.getItem("atlas_chats_v10") || "[]");
       if (!c.length) {
-        for (const k of ["atlas_chats_v8","atlas_chats_v7","atlas_chats_v6","atlas_chats_v5","atlas_chats_v4","atlas_chats_v3","atlas_chats"]) {
+        for (const k of ["atlas_chats_v9","atlas_chats_v8","atlas_chats_v7","atlas_chats_v6","atlas_chats_v5","atlas_chats_v4","atlas_chats_v3","atlas_chats"]) {
           const old = JSON.parse(localStorage.getItem(k) || "[]");
-          if (Array.isArray(old) && old.length) { c = old; localStorage.setItem("atlas_chats_v9", JSON.stringify(c)); break; }
+          if (Array.isArray(old) && old.length) { c = old; localStorage.setItem("atlas_chats_v10", JSON.stringify(c)); break; }
         }
       }
       return c;
@@ -433,7 +497,7 @@
 
     let chats = loadChats();
     let notebooks = JSON.parse(localStorage.getItem("atlas_notebooks") || '["Untitled notebook"]');
-    let currentChatId = localStorage.getItem("atlas_current_v9") || (chats[0] && chats[0].id) || null;
+    let currentChatId = localStorage.getItem("atlas_current_v10") || (chats[0] && chats[0].id) || null;
     let apiKey = localStorage.getItem("atlas_gemini_key") || "";
     let currentLang = localStorage.getItem("atlas_lang") || "en-IN";
     let voicePreset = localStorage.getItem("atlas_voice_preset") || "1.0|1.0";
@@ -448,26 +512,14 @@
     document.getElementById("langSelect").value = currentLang;
     document.getElementById("voiceProfile").value = voicePreset;
     document.getElementById("apiKeyInput").value = apiKey;
-    document.getElementById("userNameInput").value = userName;
     document.getElementById("modelLabel").textContent = "ATLAS " + currentModel;
+    document.getElementById("avatarBtn").textContent = (userName[0] || "U").toUpperCase();
 
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("atlas_theme", t);
-    }
-    function saveState() {
-      localStorage.setItem("atlas_chats_v9", JSON.stringify(chats));
-      if (currentChatId) localStorage.setItem("atlas_current_v9", currentChatId);
-    }
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("atlas_theme", t); }
+    function saveState() { localStorage.setItem("atlas_chats_v10", JSON.stringify(chats)); if (currentChatId) localStorage.setItem("atlas_current_v10", currentChatId); }
 
-    window.playIntroVoice = () => {
-      const a = document.getElementById("introAudio");
-      if (a) { a.currentTime = 0; a.play().catch(() => {}); }
-    };
-    window.dismissSplash = () => {
-      document.getElementById("nyOverlay").classList.add("hidden");
-      playIntroVoice();
-    };
+    window.playIntroVoice = () => { const a = document.getElementById("introAudio"); if (a) { a.currentTime = 0; a.play().catch(() => {}); } };
+    window.dismissSplash = () => { document.getElementById("nyOverlay").classList.add("hidden"); cancelAnimationFrame(animId); playIntroVoice(); };
     window.toggleSidebar = () => document.getElementById("sidebar").classList.toggle("open");
     window.openSheet = (id) => document.getElementById(id).classList.add("show");
     window.closeSheets = () => document.querySelectorAll(".sheet-bg").forEach(x => x.classList.remove("show"));
@@ -475,43 +527,71 @@
     window.setThink = (t) => { thinkLevel = t; localStorage.setItem("atlas_think", t); closeSheets(); };
     window.togglePI = () => { piOn = !piOn; document.getElementById("piStatus").textContent = piOn ? "On — Personalise chat if helpful" : "Off"; };
     window.saveAllSettings = () => {
-      userName = document.getElementById("userNameInput").value.trim() || "Umashankar";
       apiKey = document.getElementById("apiKeyInput").value.trim();
       currentLang = document.getElementById("langSelect").value;
       voicePreset = document.getElementById("voiceProfile").value;
-      localStorage.setItem("atlas_user_name", userName);
       localStorage.setItem("atlas_gemini_key", apiKey);
       localStorage.setItem("atlas_lang", currentLang);
       localStorage.setItem("atlas_voice_preset", voicePreset);
+      closeSheets();
+    };
+
+    // Auth Modal
+    let isSignUp = false;
+    window.toggleAuthMode = () => {
+      isSignUp = !isSignUp;
+      document.getElementById("authTitle").textContent = isSignUp ? "Create Account" : "Sign in to ATLAS AI";
+      document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
+      document.getElementById("authToggleBtn").textContent = isSignUp ? "Back" : "Create Account";
+      document.getElementById("authNameLbl").style.display = isSignUp ? "block" : "none";
+      document.getElementById("authName").style.display = isSignUp ? "block" : "none";
+    };
+    window.emailAuth = () => {
+      const email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPass").value.trim();
+      if (!email || !pass) return alert("Enter Email & Password");
+      userName = isSignUp ? (document.getElementById("authName").value.trim() || email.split("@")[0]) : email.split("@")[0];
+      localStorage.setItem("atlas_user_name", userName);
+      document.getElementById("avatarBtn").textContent = userName[0].toUpperCase();
       closeSheets(); renderMessages();
     };
-
-    window.createNotebook = () => {
-      const n = prompt("Notebook name:");
-      if (n && n.trim()) { notebooks.unshift(n.trim()); localStorage.setItem("atlas_notebooks", JSON.stringify(notebooks)); renderSidebar(); }
+    window.googleLogin = () => {
+      const n = prompt("Google display name:", userName);
+      if (n && n.trim()) {
+        userName = n.trim();
+        localStorage.setItem("atlas_user_name", userName);
+        document.getElementById("avatarBtn").textContent = userName[0].toUpperCase();
+        closeSheets(); renderMessages();
+      }
     };
-    window.quickNav = (label) => {
-      document.getElementById("sidebar").classList.remove("open");
-      document.getElementById("promptInput").value = label + ": ";
-      document.getElementById("promptInput").focus();
-    };
 
-    // Working Multilingual Mic
+    // Real Camera / Photos handler
+    function handleImgPick(e) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const c = getCurrentChat();
+        c.messages.push({ role: "user", text: "Selected image:", image: ev.target.result });
+        saveState(); renderMessages();
+      };
+      r.readAsDataURL(file); e.target.value = "";
+    }
+    document.getElementById("realCameraInput").addEventListener("change", handleImgPick);
+    document.getElementById("realPhotosInput").addEventListener("change", handleImgPick);
+
+    // Multilingual Mic
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null, isRec = false;
     window.toggleMic = () => {
       const btn = document.getElementById("micBtn");
-      if (!SpeechRec) { alert("Please use Google Chrome for Voice Mic."); return; }
+      if (!SpeechRec) return alert("Please use Google Chrome for Voice Mic.");
       if (isRec && rec) { rec.stop(); return; }
-      rec = new SpeechRec();
-      rec.lang = currentLang;
+      rec = new SpeechRec(); rec.lang = currentLang;
       rec.onstart = () => { isRec = true; btn.classList.add("recording"); };
       rec.onend = () => { isRec = false; btn.classList.remove("recording"); };
       rec.onerror = () => { isRec = false; btn.classList.remove("recording"); };
       rec.onresult = (e) => {
-        const t = e.results[0][0].transcript;
         const inp = document.getElementById("promptInput");
-        inp.value = (inp.value ? inp.value + " " : "") + t;
+        inp.value = (inp.value ? inp.value + " " : "") + e.results[0][0].transcript;
       };
       rec.start();
     };
@@ -519,11 +599,9 @@
     function speakText(text) {
       speechSynthesis.cancel();
       const [rate, pitch] = voicePreset.split("|").map(Number);
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = currentLang; u.rate = rate || 1; u.pitch = pitch || 1;
-      const voices = speechSynthesis.getVoices();
-      const match = voices.find(v => v.lang.toLowerCase() === currentLang.toLowerCase()) ||
-                    voices.find(v => v.lang.startsWith(currentLang.split("-")[0]));
+      const u = new SpeechSynthesisUtterance(text); u.lang = currentLang; u.rate = rate || 1; u.pitch = pitch || 1;
+      const vs = speechSynthesis.getVoices();
+      const match = vs.find(v => v.lang.toLowerCase() === currentLang.toLowerCase()) || vs.find(v => v.lang.startsWith(currentLang.split("-")[0]));
       if (match) u.voice = match;
       speechSynthesis.speak(u);
     }
@@ -533,134 +611,74 @@
       if (!c) { c = { id: "c_" + Date.now(), title: "New Chat", messages: [] }; chats.unshift(c); currentChatId = c.id; saveState(); }
       return c;
     }
-    window.newChat = () => {
-      const c = { id: "c_" + Date.now(), title: "New Chat", messages: [] };
-      chats.unshift(c); currentChatId = c.id; saveState(); renderSidebar(); renderMessages();
-      document.getElementById("sidebar").classList.remove("open");
-    };
-    window.selectChat = (id) => {
-      currentChatId = id; saveState(); renderSidebar(); renderMessages();
-      document.getElementById("sidebar").classList.remove("open");
-    };
-    window.renameCurrentChat = () => {
-      const n = prompt("Rename chat:", getCurrentChat().title);
-      if (n && n.trim()) { getCurrentChat().title = n.trim(); saveState(); renderSidebar(); }
-    };
-    window.deleteCurrentChat = () => {
-      if (confirm("Delete this chat?")) {
-        chats = chats.filter(x => x.id !== currentChatId);
-        currentChatId = (chats[0] && chats[0].id) || null;
-        saveState(); renderSidebar(); renderMessages();
-      }
-    };
-    window.shareCurrentChat = () => {
-      const t = getCurrentChat().messages.map(m => `${m.role}: ${m.text || ""}`).join("\n");
-      if (navigator.share) navigator.share({ title: "ATLAS AI", text: t });
-      else navigator.clipboard.writeText(t);
-    };
+    window.newChat = () => { const c = { id: "c_" + Date.now(), title: "New Chat", messages: [] }; chats.unshift(c); currentChatId = c.id; saveState(); renderSidebar(); renderMessages(); document.getElementById("sidebar").classList.remove("open"); };
+    window.selectChat = (id) => { currentChatId = id; saveState(); renderSidebar(); renderMessages(); document.getElementById("sidebar").classList.remove("open"); };
+    window.createNotebook = () => { const n = prompt("Notebook name:"); if (n && n.trim()) { notebooks.unshift(n.trim()); localStorage.setItem("atlas_notebooks", JSON.stringify(notebooks)); renderSidebar(); } };
+    window.quickNav = (l) => { document.getElementById("sidebar").classList.remove("open"); document.getElementById("promptInput").value = l + ": "; document.getElementById("promptInput").focus(); };
+    window.renameCurrentChat = () => { const n = prompt("Rename chat:", getCurrentChat().title); if (n && n.trim()) { getCurrentChat().title = n.trim(); saveState(); renderSidebar(); } };
+    window.deleteCurrentChat = () => { if (confirm("Delete this chat?")) { chats = chats.filter(x => x.id !== currentChatId); currentChatId = (chats[0] && chats[0].id) || null; saveState(); renderSidebar(); renderMessages(); } };
+    window.shareCurrentChat = () => { const t = getCurrentChat().messages.map(m => `${m.role}: ${m.text || ""}`).join("\n"); if (navigator.share) navigator.share({ title: "ATLAS AI", text: t }); else navigator.clipboard.writeText(t); };
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function renderSidebar() {
       document.getElementById("notebookList").innerHTML = notebooks.map(n => `<button class="sb-item">${escapeHtml(n)}</button>`).join("");
-      document.getElementById("chatList").innerHTML = chats.map(c =>
-        `<div class="chat-item ${c.id === currentChatId ? "active" : ""}" onclick="selectChat('${c.id}')">${escapeHtml(c.title)}</div>`
-      ).join("");
+      document.getElementById("chatList").innerHTML = chats.map(c => `<div class="chat-item ${c.id === currentChatId ? "active" : ""}" onclick="selectChat('${c.id}')">${escapeHtml(c.title)}</div>`).join("");
     }
-
     function renderMessages() {
-      const box = document.getElementById("messages");
-      const chat = getCurrentChat();
+      const box = document.getElementById("messages"), chat = getCurrentChat();
       if (!chat.messages.length) {
-        box.innerHTML = `
-          <div class="empty-state">
-            <div class="spark-logo"></div>
-            <h2>What can I help with,<br>${escapeHtml(userName)}?</h2>
-            <div class="prompt-list">
-              <div class="prompt-card" onclick="quickAsk('Write a 30-second YouTube Shorts hook about AI')">Write a YouTube Shorts hook</div>
-              <div class="prompt-card" onclick="quickAsk('Explain AI in simple Hindi')">Explain AI in simple Hindi</div>
-              <div class="prompt-card" onclick="openSheet('imgModal')">Create a watermark-free AI image</div>
-            </div>
-          </div>`;
+        box.innerHTML = `<div class="empty-state"><div class="spark-logo"></div><h2>What can I help with,<br>${escapeHtml(userName)}?</h2><div class="prompt-list"><div class="prompt-card" onclick="quickAsk('Write a 30-second YouTube Shorts hook about AI')">Write a YouTube Shorts hook</div><div class="prompt-card" onclick="quickAsk('Explain AI in simple Hindi')">Explain AI in simple Hindi</div><div class="prompt-card" onclick="openSheet('imgModal')">Create a watermark-free AI image</div></div></div>`;
         return;
       }
       box.innerHTML = chat.messages.map((m, i) => `
         <div class="msg ${m.role}">
           <div class="bubble-wrap">
-            <div class="bubble">${m.text ? escapeHtml(m.text) : ""}${m.image ? `<img src="${m.image}" alt="ATLAS AI Image"/><a class="dl-link" href="${m.image}" download="atlas-ai.png">Download Image</a>` : ""}</div>
+            <div class="bubble">${m.text ? escapeHtml(m.text) : ""}${m.image ? `<img src="${m.image}" alt="ATLAS AI"/><a class="dl-link" href="${m.image}" download="atlas-ai.png">Download Image</a>` : ""}</div>
             ${m.role === "bot" && m.text ? `
               <div class="action-bar">
-                <button class="act-btn" onclick="this.style.color='#10b981'" title="Like">👍</button>
-                <button class="act-btn" onclick="this.style.color='#ef4444'" title="Dislike">👎</button>
-                <button class="act-btn" onclick="sendMessage(true)" title="Regenerate">↻</button>
-                <button class="act-btn" onclick="shareMsg(${i})" title="Share">⤴</button>
-                <button class="act-btn" onclick="copyMsg(${i})" title="Copy">⧉</button>
-                <button class="act-btn" onclick="openSheet('chatMenuSheet')" title="More">⋯</button>
-                <button class="act-btn" onclick="speakMsg(${i})" title="Speak">🔊</button>
+                <button class="act-btn" onclick="this.style.color='#10b981'" title="Like"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></button>
+                <button class="act-btn" onclick="this.style.color='#ef4444'" title="Dislike"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></button>
+                <button class="act-btn" onclick="sendMessage(true)" title="Regenerate"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                <button class="act-btn" onclick="shareMsg(${i})" title="Share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+                <button class="act-btn" onclick="copyMsg(${i})" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="act-btn" onclick="speakMsg(${i})" title="Speak"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
               </div>
               <div class="ai-note">ATLAS AI can make mistakes.</div>` : ""}
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
     window.speakMsg = (i) => speakText(getCurrentChat().messages[i].text);
     window.copyMsg = (i) => navigator.clipboard.writeText(getCurrentChat().messages[i].text);
-    window.shareMsg = (i) => {
-      const t = getCurrentChat().messages[i].text;
-      if (navigator.share) navigator.share({ title: "ATLAS AI", text: t });
-      else navigator.clipboard.writeText(t);
-    };
+    window.shareMsg = (i) => { const t = getCurrentChat().messages[i].text; if (navigator.share) navigator.share({ title: "ATLAS AI", text: t }); else navigator.clipboard.writeText(t); };
     window.quickAsk = (t) => { document.getElementById("promptInput").value = t; sendMessage(); };
-    window.sendOrLive = () => {
-      if (document.getElementById("promptInput").value.trim()) sendMessage();
-      else toggleMic();
-    };
+    window.sendOrLive = () => { if (document.getElementById("promptInput").value.trim()) sendMessage(); else toggleMic(); };
 
     window.sendMessage = async (isRegen = false) => {
-      const inp = document.getElementById("promptInput");
-      const chat = getCurrentChat();
+      const inp = document.getElementById("promptInput"), chat = getCurrentChat();
       let text = inp.value.trim();
-      if (isRegen) {
-        const lastUser = [...chat.messages].reverse().find(m => m.role === "user");
-        if (!lastUser) return;
-        text = lastUser.text;
-      } else {
-        if (!text) return;
-        inp.value = "";
-        if (!chat.messages.length) chat.title = text.slice(0, 28);
-        chat.messages.push({ role: "user", text });
-      }
+      if (isRegen) { const lu = [...chat.messages].reverse().find(m => m.role === "user"); if (!lu) return; text = lu.text; }
+      else { if (!text) return; inp.value = ""; if (!chat.messages.length) chat.title = text.slice(0, 28); chat.messages.push({ role: "user", text }); }
       chat.messages.push({ role: "bot", text: "Thinking..." });
       saveState(); renderSidebar(); renderMessages();
 
       const botMsg = chat.messages[chat.messages.length - 1];
-      if (!apiKey) {
-        botMsg.text = "Please add your Gemini API Key in Settings (⚙️) to get live answers and clean images.";
-        saveState(); renderMessages(); return;
-      }
+      if (!apiKey) { botMsg.text = "Please add your Gemini API Key in Settings (gear icon) to get live answers."; saveState(); renderMessages(); return; }
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
         });
         const data = await res.json();
-        botMsg.text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
-      } catch (e) {
-        botMsg.text = "Error: " + e.message;
-      }
+        botMsg.text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response. Check API key.";
+      } catch (e) { botMsg.text = "Error: " + e.message; }
       saveState(); renderMessages();
     };
 
     window.generateImage = async () => {
-      const prompt = document.getElementById("imgPrompt").value.trim();
-      const style = document.getElementById("imgStyle").value;
-      if (!prompt) return;
-      closeSheets();
+      const prompt = document.getElementById("imgPrompt").value.trim(), style = document.getElementById("imgStyle").value;
+      if (!prompt) return; closeSheets();
       const chat = getCurrentChat();
       if (!chat.messages.length) chat.title = "Image: " + prompt.slice(0, 20);
       chat.messages.push({ role: "user", text: "Create image: " + prompt });
@@ -668,149 +686,21 @@
       saveState(); renderSidebar(); renderMessages();
 
       const botMsg = chat.messages[chat.messages.length - 1];
-      if (!apiKey) {
-        botMsg.text = "Please add your Gemini API Key in Settings (⚙️) to generate watermark-free images.";
-        saveState(); renderMessages(); return;
-      }
+      if (!apiKey) { botMsg.text = "Please add your Gemini API Key in Settings (gear icon) for watermark-free images."; saveState(); renderMessages(); return; }
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ instances: [{ prompt: `${prompt}, ${style}` }], parameters: { sampleCount: 1 } })
         });
-        const data = await res.json();
-        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+        const data = await res.json(), b64 = data?.predictions?.[0]?.bytesBase64Encoded;
         if (b64) { botMsg.text = "Here is your generated image:"; botMsg.image = `data:image/png;base64,${b64}`; }
-        else botMsg.text = "Image failed. Check that Imagen is enabled on your Gemini API key.";
-      } catch (e) {
-        botMsg.text = "Image error: " + e.message;
-      }
+        else botMsg.text = "Image failed. Check Imagen access on your Gemini API key.";
+      } catch (e) { botMsg.text = "Image error: " + e.message; }
       saveState(); renderMessages();
     };
 
-    document.getElementById("promptInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
-    });
-
+    document.getElementById("promptInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
     renderSidebar(); renderMessages();
   </script>
-<!-- Real Camera & Photos Inputs -->
-<input type="file" id="realCameraInput" accept="image/*" capture="environment" style="display:none" />
-<input type="file" id="realPhotosInput" accept="image/*" style="display:none" />
-
-<!-- Login / Sign Up / Create Account Modal -->
-<div class="sheet-bg center" id="atlasAuthModal" onclick="if(event.target===this)this.classList.remove('show')">
-  <div class="sheet" style="max-width:400px;">
-    <h3 id="authTitle" style="margin-bottom:6px;">Sign in to ATLAS AI</h3>
-    <p style="font-size:12.5px;color:#a1a1aa;margin-bottom:14px;">Use Google or Email to manage your account & chats.</p>
-
-    <button class="btn btn-ghost" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;background:#fff;color:#111;" onclick="atlasGoogleLogin()">
-      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      Continue with Google
-    </button>
-
-    <div style="text-align:center;font-size:11px;color:#71717a;margin-bottom:10px;">OR</div>
-
-    <div class="field">
-      <label id="authNameWrap" style="display:none;">Full Name</label>
-      <input type="text" id="authName" placeholder="Your Name" style="display:none;margin-bottom:8px;" />
-      <label>Email</label>
-      <input type="email" id="authEmail" placeholder="you@example.com" />
-      <label>Password</label>
-      <input type="password" id="authPass" placeholder="••••••••" />
-    </div>
-
-    <div style="display:flex;gap:8px;margin-top:16px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="atlasEmailAuth()" id="authSubmitBtn">Sign In</button>
-      <button class="btn btn-ghost" onclick="toggleAuthMode()" id="authToggleBtn">Create Account</button>
-    </div>
-    <button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:12px;" onclick="document.getElementById('atlasAuthModal').classList.remove('show')">Close</button>
-  </div>
-</div>
-
-<script>
-  // 1. Add Account / Login button to Topbar automatically
-  (function addProfileBtn() {
-    const tr = document.querySelector(".topbar-right");
-    if (!tr || document.getElementById("atlasProfileBtn")) return;
-    const btn = document.createElement("button");
-    btn.id = "atlasProfileBtn";
-    btn.className = "icon-btn";
-    btn.title = "Account / Sign In";
-    const savedUser = localStorage.getItem("atlas_user_name") || "U";
-    btn.innerHTML = `<span style="width:28px;height:28px;border-radius:999px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;">${savedUser[0].toUpperCase()}</span>`;
-    btn.onclick = () => document.getElementById("atlasAuthModal").classList.add("show");
-    tr.appendChild(btn);
-  })();
-
-  // 2. Auth Modal Logic (Login / Create Account / Google)
-  let isSignUp = false;
-  window.toggleAuthMode = () => {
-    isSignUp = !isSignUp;
-    document.getElementById("authTitle").textContent = isSignUp ? "Create Account" : "Sign in to ATLAS AI";
-    document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
-    document.getElementById("authToggleBtn").textContent = isSignUp ? "Back to Sign In" : "Create Account";
-    document.getElementById("authNameWrap").style.display = isSignUp ? "block" : "none";
-    document.getElementById("authName").style.display = isSignUp ? "block" : "none";
-  };
-
-  window.atlasEmailAuth = () => {
-    const email = document.getElementById("authEmail").value.trim();
-    const pass = document.getElementById("authPass").value.trim();
-    if (!email || !pass) { alert("Please enter Email and Password."); return; }
-    const name = isSignUp ? (document.getElementById("authName").value.trim() || email.split("@")[0]) : email.split("@")[0];
-    localStorage.setItem("atlas_user_name", name);
-    localStorage.setItem("atlas_user_email", email);
-    alert((isSignUp ? "Account created! " : "Signed in! ") + "Welcome, " + name);
-    document.getElementById("atlasAuthModal").classList.remove("show");
-    location.reload();
-  };
-
-  window.atlasGoogleLogin = () => {
-    const name = prompt("Enter your Google display name (e.g., Umashankar Kumar):", localStorage.getItem("atlas_user_name") || "Umashankar Kumar");
-    if (!name) return;
-    localStorage.setItem("atlas_user_name", name.trim());
-    document.getElementById("atlasAuthModal").classList.remove("show");
-    location.reload();
-  };
-
-  // 3. Fix Camera & Photos tiles to open real phone Camera / Gallery
-  document.addEventListener("click", function(e) {
-    const tile = e.target.closest(".tile");
-    if (!tile) return;
-    const label = tile.textContent.trim();
-    if (label === "Camera") {
-      e.preventDefault(); e.stopPropagation();
-      if (typeof closeSheets === "function") closeSheets();
-      document.getElementById("realCameraInput").click();
-    } else if (label === "Photos") {
-      e.preventDefault(); e.stopPropagation();
-      if (typeof closeSheets === "function") closeSheets();
-      document.getElementById("realPhotosInput").click();
-    } else if (label === "Drive" || label === "Map" || label === "Avatar") {
-      e.preventDefault(); e.stopPropagation();
-      if (typeof closeSheets === "function") closeSheets();
-      alert(label + " feature coming soon!");
-    }
-  }, true);
-
-  function handleAtlasImage(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      if (typeof getCurrentChat === "function") {
-        const chat = getCurrentChat();
-        chat.messages.push({ role: "user", text: "Selected image:", image: ev.target.result });
-        saveState();
-        renderMessages();
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  }
-  document.getElementById("realCameraInput").addEventListener("change", handleAtlasImage);
-  document.getElementById("realPhotosInput").addEventListener("change", handleAtlasImage);
-</script>
 </body>
 </html>
