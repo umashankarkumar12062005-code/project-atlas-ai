@@ -632,5 +632,78 @@
 
     renderSidebar(); renderMessages();
   </script>
+
+
+<style>
+  .atlas-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:300}
+  .atlas-sheet-bg.show{display:flex}
+  .atlas-sheet{width:100%;max-width:480px;background:#17171b;border:1px solid #2b2b34;border-radius:22px 22px 0 0;padding:16px 18px 26px;color:#f4f4f5;max-height:82vh;overflow-y:auto}
+  .atlas-pill-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid #272732}
+  .atlas-tile{min-width:78px;background:#23232b;border:1px solid #32323e;border-radius:16px;padding:12px 8px;text-align:center;font-size:12px;cursor:pointer;color:#e4e4e7}
+  .atlas-opt{display:flex;align-items:center;gap:14px;padding:12px 8px;border-radius:12px;cursor:pointer}
+  .atlas-opt:hover{background:#23232b}
+  .atlas-opt b{display:block;font-size:14px}.atlas-opt small{color:#a1a1aa;font-size:12px}
+  .atlas-fab-bar{position:fixed;right:14px;top:64px;display:flex;flex-direction:column;gap:8px;z-index:120}
+  .atlas-mini-btn{background:#1b1b22;border:1px solid #2f2f3b;color:#f4f4f5;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+</style>
+
+<!-- Quick Gemini-style Floating Controls (Old Code Safe) -->
+<div class="atlas-fab-bar">
+  <button class="atlas-mini-btn" onclick="openAtlasSheet('modelSheet')">Helium ▾</button>
+  <button class="atlas-mini-btn" onclick="openAtlasSheet('plusSheet')">＋ Tools</button>
+  <button class="atlas-mini-btn" onclick="openAtlasSheet('chatMenuSheet')">⋯ Chat</button>
+</div>
+
+<!-- 1. Plus (+) Tools Sheet -->
+<div class="atlas-sheet-bg" id="plusSheet" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="atlas-sheet">
+    <div class="atlas-pill-row">
+      <div class="atlas-tile" onclick="alert('Photos picker')">Photos</div>
+      <div class="atlas-tile" onclick="alert('Camera ready')">Camera</div>
+      <div class="atlas-tile" onclick="alert('Avatar studio')">Avatar</div>
+      <div class="atlas-tile" onclick="alert('Drive connected')">Drive</div>
+      <div class="atlas-tile" onclick="alert('Notebooks')">Notebooks</div>
+      <div class="atlas-tile" onclick="alert('Map view')">Map</div>
+    </div>
+    <div class="atlas-opt" onclick="closeAllSheets();openModal('imgModal')"><div><b>Create images</b><small>Visualise and edit</small></div></div>
+    <div class="atlas-opt" onclick="quickAsk('Write a short cinematic video script for: ')"><div><b>Create videos</b><small>Bring ideas to life</small></div></div>
+    <div class="atlas-opt" onclick="quickAsk('Create a music track concept and lyrics for: ')"><div><b>Create music</b><small>Make audio tracks</small></div></div>
+    <div class="atlas-opt" onclick="quickAsk('Open Canvas mode — write clean HTML/code or slides for: ')"><div><b>Canvas</b><small>Code, write or make slides</small></div></div>
+    <div class="atlas-opt" onclick="quickAsk('Do deep research with structured report on: ')"><div><b>Deep Research</b><small>Get detailed reports</small></div></div>
+    <div class="atlas-opt" onclick="quickAsk('Teach me step-by-step like a tutor: ')"><div><b>Guided Learning</b><small>Get step-by-step help</small></div></div>
+  </div>
+</div>
+
+<!-- 2. Model & Thinking Level Sheet -->
+<div class="atlas-sheet-bg" id="modelSheet" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="atlas-sheet">
+    <div class="atlas-opt" onclick="setAtlasModel('Auto')"><div><b>Auto</b><small>Adapts to your needs</small></div></div>
+    <div class="atlas-opt" onclick="setAtlasModel('Helium')"><div><b>Everyday help (Helium)</b><small>Fast daily answers</small></div></div>
+    <div class="atlas-opt" onclick="setAtlasModel('Neon')"><div><b>Deeper analysis (Neon)</b><small>Detailed reasoning</small></div></div>
+    <div class="atlas-opt" onclick="setAtlasModel('Carbon')"><div><b>Code and complex work (Carbon)</b><small>Heavy coding & logic</small></div></div>
+    <hr style="border:none;border-top:1px solid #272732;margin:10px 0">
+    <div class="atlas-opt" onclick="setAtlasThink('Low')"><div><b>Thinking: Low</b><small>Fast and efficient</small></div></div>
+    <div class="atlas-opt" onclick="setAtlasThink('Medium')"><div><b>Thinking: Medium</b><small>Balanced depth</small></div></div>
+    <div class="atlas-opt" onclick="setAtlasThink('High')"><div><b>Thinking: High</b><small>Extra thorough</small></div></div>
+  </div>
+</div>
+
+<!-- 3. Chat Options (...) Sheet -->
+<div class="atlas-sheet-bg" id="chatMenuSheet" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="atlas-sheet">
+    <div class="atlas-opt" onclick="closeAllSheets();navigator.share?navigator.share({title:'ATLAS AI',url:location.href}):alert('Link copied!')"><div><b>Share conversation</b></div></div>
+    <div class="atlas-opt" onclick="closeAllSheets();alert('Chat pinned!')"><div><b>Pin</b></div></div>
+    <div class="atlas-opt" onclick="closeAllSheets();alert('Added to Notebook!')"><div><b>Add to notebook</b></div></div>
+    <div class="atlas-opt" onclick="closeAllSheets();const n=prompt('Rename chat:');if(n&&typeof getCurrentChat==='function'){getCurrentChat().title=n;saveState();renderSidebar();}"><div><b>Rename</b></div></div>
+    <div class="atlas-opt" onclick="closeAllSheets();if(confirm('Delete this chat?')&&typeof chats!=='undefined'){chats=chats.filter(x=>x.id!==currentChatId);currentChatId=null;saveState();renderSidebar();renderMessages();}"><div><b style="color:#ef4444">Delete</b></div></div>
+  </div>
+</div>
+
+<script>
+  window.openAtlasSheet = (id) => document.getElementById(id).classList.add('show');
+  window.closeAllSheets = () => document.querySelectorAll('.atlas-sheet-bg').forEach(x=>x.classList.remove('show'));
+  window.setAtlasModel = (m) => { localStorage.setItem('atlas_model_mode', m); closeAllSheets(); alert('Model set to: ' + m); };
+  window.setAtlasThink = (t) => { localStorage.setItem('atlas_think_level', t); closeAllSheets(); alert('Thinking level: ' + t); };
+</script>
 </body>
 </html>
