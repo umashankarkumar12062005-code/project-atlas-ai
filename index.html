@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ATLAS AI — Live API Edition</title>
+  <title>ATLAS AI — by Umashankar Kumar</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #080a0f;
-      --surface: #121620;
-      --surface-2: #1c2233;
-      --border: #273047;
+      --bg: #07090e;
+      --surface: #111520;
+      --surface-2: #1a2030;
+      --border: #252d42;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #3b82f6;
@@ -32,21 +32,22 @@
 
     /* Header */
     header {
-      height: 56px; border-bottom: 1px solid var(--border); background: var(--surface);
+      height: 58px; border-bottom: 1px solid var(--border); background: var(--surface);
       display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+      flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
-    .dot {
-      width: 26px; height: 26px; border-radius: 8px;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .logo {
+      width: 28px; height: 28px; border-radius: 9px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; color: #fff; font-size: 13px;
+      display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 800;
     }
     .status-pill {
-      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
       background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
     }
-    .status-pill.live { color: #34d399; border-color: rgba(16,185,129,0.4); }
-    .h-actions { display: flex; align-items: center; gap: 6px; }
+    .status-pill.live { color: #34d399; border-color: rgba(16,185,129,0.45); }
+    .h-actions { display: flex; align-items: center; gap: 4px; }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent;
       background: transparent; color: var(--text); cursor: pointer; font-size: 16px;
@@ -56,66 +57,76 @@
 
     /* Messages */
     .messages {
-      flex: 1; overflow-y: auto; padding: 16px 14px 110px;
+      flex: 1; overflow-y: auto; padding: 16px 14px 130px;
       display: flex; flex-direction: column; gap: 14px;
     }
-    .empty {
-      margin: auto; text-align: center; max-width: 420px; padding: 20px;
-    }
-    .empty h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .empty { margin: auto; text-align: center; max-width: 440px; padding: 20px; }
+    .empty h2 { font-size: 25px; font-weight: 800; margin-bottom: 8px; }
     .empty p { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-bottom: 16px; }
-    .btn {
-      padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
-      font-weight: 600; font-size: 13.5px;
-    }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
     .chip {
-      padding: 8px 13px; border-radius: 999px; background: var(--surface);
+      padding: 8px 14px; border-radius: 999px; background: var(--surface);
       border: 1px solid var(--border); color: var(--text); font-size: 12.5px; cursor: pointer;
     }
 
-    .msg { display: flex; max-width: 780px; width: 100%; margin: 0 auto; }
+    .msg { display: flex; max-width: 800px; width: 100%; margin: 0 auto; }
     .msg.user { justify-content: flex-end; }
     .bubble {
-      max-width: 86%; padding: 11px 14px; border-radius: 16px;
-      font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word;
+      max-width: 86%; padding: 12px 15px; border-radius: 16px;
+      font-size: 14.5px; line-height: 1.58; white-space: pre-wrap; word-wrap: break-word;
     }
     .msg.user .bubble { background: var(--surface-2); border-bottom-right-radius: 4px; }
     .msg.bot .bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .bubble img { width: 100%; max-width: 360px; border-radius: 12px; margin-top: 8px; display: block; }
-    .meta-btns { display: flex; gap: 8px; margin-top: 6px; }
+    .bubble img { width: 100%; max-width: 340px; border-radius: 12px; margin-top: 8px; display: block; }
+    .meta-btns { display: flex; gap: 12px; margin-top: 8px; }
     .mini-btn {
-      font-size: 11.5px; color: var(--muted); background: transparent; border: none; cursor: pointer;
+      font-size: 12px; color: var(--muted); background: transparent; border: none; cursor: pointer;
     }
     .mini-btn:hover { color: var(--text); }
+
+    /* Attachment preview bar */
+    .attach-bar {
+      max-width: 800px; margin: 0 auto 6px; padding: 6px 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      display: none; align-items: center; justify-content: space-between; font-size: 12.5px;
+    }
+    .attach-bar.show { display: flex; }
+    .attach-remove { background: transparent; border: none; color: var(--err); cursor: pointer; font-weight: 700; }
 
     /* Composer */
     .composer-wrap {
       position: fixed; bottom: 0; left: 0; right: 0;
-      padding: 10px 12px 14px; background: linear-gradient(transparent, var(--bg) 40%);
+      padding: 8px 12px 14px; background: linear-gradient(transparent, var(--bg) 38%);
     }
     .composer {
-      max-width: 780px; margin: 0 auto; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 999px; padding: 6px;
-      display: flex; align-items: center; gap: 4px;
+      max-width: 800px; margin: 0 auto; background: rgba(17, 21, 32, 0.92);
+      backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px; display: flex; align-items: center; gap: 4px;
     }
-    .composer input {
+    html[data-theme="light"] .composer { background: rgba(255,255,255,0.94); }
+    .composer input[type="text"] {
       flex: 1; background: transparent; border: none; outline: none;
-      color: var(--text); font-size: 15px; padding: 8px 6px;
+      color: var(--text); font-size: 15px; padding: 8px 6px; min-width: 0;
     }
     .c-btn {
-      width: 38px; height: 38px; border-radius: 999px; border: none;
+      width: 36px; height: 36px; border-radius: 999px; border: none;
       background: var(--surface-2); color: var(--text); cursor: pointer;
-      display: grid; place-items: center; flex-shrink: 0;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 15px;
     }
     .c-btn.send { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
     .c-btn.rec { background: var(--err); color: #fff; }
+    .footer-note {
+      text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
     /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-bg.show { display: flex; }
@@ -124,7 +135,7 @@
       border: 1px solid var(--border); border-radius: 18px; padding: 20px;
     }
     .modal h3 { font-size: 18px; margin-bottom: 6px; }
-    .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     .field input, .field select {
@@ -132,7 +143,7 @@
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       font-size: 14px; outline: none;
     }
-    .test-msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+    .test-msg { font-size: 12.5px; margin-top: 6px; min-height: 18px; }
     .test-msg.ok { color: var(--ok); }
     .test-msg.err { color: var(--err); }
     .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
@@ -142,35 +153,41 @@
   <div class="app">
     <header>
       <div class="brand">
-        <div class="dot">A</div>
+        <div class="logo">A</div>
         <span>ATLAS AI</span>
         <span class="status-pill" id="apiStatus">No Key</span>
       </div>
       <div class="h-actions">
         <button class="icon-btn" onclick="clearChat()" title="New Chat">＋</button>
         <button class="icon-btn" onclick="openModal('imgModal')" title="Create Image">🖼️</button>
-        <button class="icon-btn" onclick="openModal('keyModal')" title="API Settings">⚙️</button>
+        <button class="icon-btn" onclick="openModal('keyModal')" title="Settings">⚙️</button>
       </div>
     </header>
 
     <div class="messages" id="messages"></div>
 
     <div class="composer-wrap">
+      <div class="attach-bar" id="attachBar">
+        <span id="attachName">📎 File attached</span>
+        <button class="attach-remove" onclick="clearAttachment()">Remove ✕</button>
+      </div>
       <div class="composer">
-        <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" />
-        <button class="c-btn" onclick="document.getElementById('camInput').click()" title="Camera">📷</button>
-        <input type="text" id="promptInput" placeholder="Ask ATLAS AI anything..." />
+        <input type="file" id="docUpload" accept=".pdf,.txt,.md,.csv,image/*" style="display:none" />
+        <button class="c-btn" onclick="document.getElementById('docUpload').click()" title="Upload PDF / Image / File">📎</button>
+        <button class="c-btn" onclick="openImageEdit()" title="Direct Image Edit">✨</button>
+        <input type="text" id="promptInput" placeholder="Message ATLAS 5..." />
         <button class="c-btn" id="micBtn" onclick="toggleMic()" title="Voice Mic">🎤</button>
         <button class="c-btn send" onclick="sendMsg()" title="Send">➤</button>
       </div>
+      <div class="footer-note">ATLAS AI by Umashankar Kumar · Powered by Gemini 3.8 Flash</div>
     </div>
   </div>
 
-  <!-- API Settings Modal -->
+  <!-- Settings Modal -->
   <div class="modal-bg" id="keyModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
-      <h3>Live API Settings</h3>
-      <p>Google AI Studio se nayi Gemini API key (AIzaSy...) yahan paste karein. Yeh sirf aapke browser mein save hogi.</p>
+      <h3>ATLAS AI Settings</h3>
+      <p>Google AI Studio se apni Gemini API Key (AIzaSy...) yahan paste karein. Yeh sirf aapke browser mein safe rahegi.</p>
       <div class="field">
         <label>Gemini API Key</label>
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
@@ -178,8 +195,8 @@
       <div class="field">
         <label>Model</label>
         <select id="modelSelect">
-          <option value="gemini-2.0-flash">gemini-2.0-flash (Fast)</option>
-          <option value="gemini-1.5-flash">gemini-1.5-flash (Stable)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Latest)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Fallback)</option>
         </select>
       </div>
       <div class="field">
@@ -201,7 +218,7 @@
       <div class="row">
         <button class="btn btn-ghost" onclick="testApiKey()">Test Key</button>
         <button class="btn btn-ghost" onclick="closeModals()">Close</button>
-        <button class="btn btn-primary" onclick="saveSettings()">Save Key</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Save All</button>
       </div>
     </div>
   </div>
@@ -210,10 +227,10 @@
   <div class="modal-bg" id="imgModal" onclick="if(event.target===this)closeModals()">
     <div class="modal">
       <h3>Generate Image</h3>
-      <p>Imagen 3 se clean image banayein (API key Zaroori hai).</p>
+      <p>Apna prompt likhein (API key Settings mein saved honi chahiye).</p>
       <div class="field">
         <label>Image Prompt</label>
-        <input type="text" id="imgPrompt" placeholder="e.g., futuristic Patna city at sunset, 8k" />
+        <input type="text" id="imgPrompt" placeholder="e.g., Patna Marine Drive at sunset, cinematic 8k" />
       </div>
       <div class="row">
         <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
@@ -224,10 +241,11 @@
 
   <script>
     let apiKey = localStorage.getItem("atlas_live_key") || "";
-    let model = localStorage.getItem("atlas_live_model") || "gemini-2.0-flash";
+    let model = localStorage.getItem("atlas_live_model") || "gemini-3.8-flash";
     let lang = localStorage.getItem("atlas_live_lang") || "hi-IN";
     let theme = localStorage.getItem("atlas_live_theme") || "dark";
     let chatHistory = JSON.parse(localStorage.getItem("atlas_live_chat") || "[]");
+    let attachedFile = null; // { mimeType, base64, name, previewUrl }
 
     applyTheme(theme);
     document.getElementById("apiKeyInput").value = apiKey;
@@ -244,7 +262,7 @@
     function updateStatus() {
       const el = document.getElementById("apiStatus");
       if (apiKey && apiKey.startsWith("AIza")) {
-        el.textContent = "API Ready";
+        el.textContent = "API Live";
         el.classList.add("live");
       } else {
         el.textContent = "No Key";
@@ -277,20 +295,20 @@
       const m = document.getElementById("modelSelect").value;
       const out = document.getElementById("testMsg");
       if (!key) { out.className = "test-msg err"; out.textContent = "Pehle API key paste karein."; return; }
-      out.className = "test-msg"; out.textContent = "Checking live API...";
+      out.className = "test-msg"; out.textContent = "Checking " + m + "...";
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with OK only." }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Reply OK" }] }] })
         });
         const data = await res.json();
         if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
           out.className = "test-msg ok";
-          out.textContent = "API Live hai! Save Key par tap karein.";
+          out.textContent = "Success! API live hai — Save All dabayein.";
         } else {
           out.className = "test-msg err";
-          out.textContent = data?.error?.message || "Invalid key ya quota error.";
+          out.textContent = data?.error?.message || "Invalid key ya model error.";
         }
       } catch (e) {
         out.className = "test-msg err";
@@ -301,15 +319,44 @@
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
+    function saveChat() { localStorage.setItem("atlas_live_chat", JSON.stringify(chatHistory)); }
+    function clearChat() { chatHistory = []; saveChat(); renderChat(); }
 
-    function saveChat() {
-      localStorage.setItem("atlas_live_chat", JSON.stringify(chatHistory));
+    function clearAttachment() {
+      attachedFile = null;
+      document.getElementById("attachBar").classList.remove("show");
     }
 
-    function clearChat() {
-      chatHistory = [];
-      saveChat();
-      renderChat();
+    // PDF / File / Image Upload
+    document.getElementById("docUpload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        attachedFile = {
+          mimeType: file.type || "application/pdf",
+          base64: dataUrl.split(",")[1],
+          name: file.name,
+          previewUrl: file.type.startsWith("image/") ? dataUrl : null
+        };
+        document.getElementById("attachName").textContent = "📎 " + file.name;
+        document.getElementById("attachBar").classList.add("show");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    function openImageEdit() {
+      if (!attachedFile || !attachedFile.mimeType.startsWith("image/")) {
+        alert("Pehle 📎 par tap karke ek Image select karein, phir ✨ Edit dabayein.");
+        return;
+      }
+      const inst = prompt("Image mein kya change ya analyze karna hai?");
+      if (!inst) return;
+      document.getElementById("promptInput").value =
+        `Is uploaded image ke liye yeh instruction follow karo: ${inst}`;
+      sendMsg();
     }
 
     function renderChat() {
@@ -317,13 +364,13 @@
       if (!chatHistory.length) {
         box.innerHTML = `
           <div class="empty">
-            <h2>ATLAS AI Ready</h2>
-            <p>${apiKey ? "Aapki API key set hai. Niche sawaal likhein ya Mic dabayein." : "Live jawab ke liye pehle apni Gemini API Key add karein."}</p>
+            <h2>What can I help with, Umashankar?</h2>
+            <p>${apiKey ? "PDF/File upload (📎), Image Edit (✨), ya Mic (🎤) seedha use karein." : "Live jawab ke liye pehle Settings (⚙️) mein Gemini API Key save karein."}</p>
             ${!apiKey ? `<button class="btn btn-primary" onclick="openModal('keyModal')">Add API Key</button>` : ""}
             <div class="chips">
-              <button class="chip" onclick="quickAsk('Namaste! Aap kaise kaam karte ho?')">Say Hello</button>
-              <button class="chip" onclick="quickAsk('Write a 30-second YouTube Shorts hook on AI')">Shorts Hook</button>
-              <button class="chip" onclick="openModal('imgModal')">Generate Image</button>
+              <button class="chip" onclick="quickAsk('Explain neural networks in simple Hindi')">Explain AI in Hindi</button>
+              <button class="chip" onclick="quickAsk('Write a viral 30s YouTube Shorts hook')">Shorts Hook</button>
+              <button class="chip" onclick="document.getElementById('docUpload').click()">Upload PDF / Image</button>
             </div>
           </div>`;
         return;
@@ -332,26 +379,19 @@
         <div class="msg ${m.role}">
           <div class="bubble">
             ${m.text ? escapeHtml(m.text) : ""}
-            ${m.image ? `<img src="${m.image}" alt="image" />` : ""}
+            ${m.image ? `<img src="${m.image}" alt="media" />` : ""}
             ${m.role === "bot" && m.text ? `
               <div class="meta-btns">
-                <button class="mini-btn" onclick="copyText(${i})">Copy</button>
-                <button class="mini-btn" onclick="speakText(${i})">Speak</button>
+                <button class="mini-btn" onclick="copyText(${i})">📋 Copy</button>
+                <button class="mini-btn" onclick="speakText(${i})">🔊 Speak</button>
               </div>` : ""}
           </div>
         </div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    function quickAsk(t) {
-      document.getElementById("promptInput").value = t;
-      sendMsg();
-    }
-
-    function copyText(i) {
-      navigator.clipboard.writeText(chatHistory[i].text || "");
-    }
-
+    function quickAsk(t) { document.getElementById("promptInput").value = t; sendMsg(); }
+    function copyText(i) { navigator.clipboard.writeText(chatHistory[i].text || ""); }
     function speakText(i) {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(chatHistory[i].text || "");
@@ -362,22 +402,37 @@
     async function sendMsg() {
       const inp = document.getElementById("promptInput");
       const text = inp.value.trim();
-      if (!text) return;
+      if (!text && !attachedFile) return;
+
+      const currentFile = attachedFile;
+      const parts = [];
+      if (text) parts.push({ text });
+      if (currentFile) {
+        parts.push({ inline_data: { mime_type: currentFile.mimeType, data: currentFile.base64 } });
+      }
+
       inp.value = "";
-      chatHistory.push({ role: "user", text });
+      clearAttachment();
+
+      chatHistory.push({
+        role: "user",
+        text: text || `Analyze: ${currentFile.name}`,
+        image: currentFile?.previewUrl || null
+      });
       chatHistory.push({ role: "bot", text: "Thinking..." });
       saveChat(); renderChat();
 
       const bot = chatHistory[chatHistory.length - 1];
       if (!apiKey) {
-        bot.text = "Settings (⚙️) mein apni Gemini API Key (AIzaSy...) daal kar Save Key karein.";
+        bot.text = "Settings (⚙️) mein apni Gemini API Key (AIzaSy...) daal kar Save All karein.";
         saveChat(); renderChat(); return;
       }
+
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+          body: JSON.stringify({ contents: [{ parts }] })
         });
         const data = await res.json();
         bot.text = data?.candidates?.[0]?.content?.parts?.[0]?.text || (data?.error?.message || "Koi jawab nahi mila.");
@@ -397,7 +452,7 @@
 
       const bot = chatHistory[chatHistory.length - 1];
       if (!apiKey) {
-        bot.text = "Image banane ke liye Settings (⚙️) mein API key daalein.";
+        bot.text = "Image banane ke liye Settings (⚙️) mein API key save karein.";
         saveChat(); renderChat(); return;
       }
       try {
@@ -416,25 +471,12 @@
       saveChat(); renderChat();
     }
 
-    // Camera picker
-    document.getElementById("camInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        chatHistory.push({ role: "user", text: "Photo:", image: ev.target.result });
-        saveChat(); renderChat();
-      };
-      r.readAsDataURL(file);
-      e.target.value = "";
-    });
-
     // Voice Mic
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null, isRec = false;
     function toggleMic() {
       const btn = document.getElementById("micBtn");
-      if (!SR) { alert("Google Chrome use karein Voice Mic ke liye."); return; }
+      if (!SR) { alert("Voice Mic ke liye Google Chrome use karein."); return; }
       if (isRec && rec) { rec.stop(); return; }
       rec = new SR();
       rec.lang = lang;
