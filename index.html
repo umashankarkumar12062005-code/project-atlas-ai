@@ -3,834 +3,490 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
-  <title>ATLAS AI</title>
+  <title>ATLAS AI — Your Intelligent Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #000000;
-      --sidebar: #0d0d0f;
-      --surface: #18181b;
-      --surface-hover: #242429;
-      --border: #27272a;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1b2232;
+      --border: #252f45;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.35);
-      --gold: #fbbf24;
+      --accent-2: #8b5cf6;
       --success: #10b981;
       --danger: #ef4444;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-
-    /* New Year 2027 Smooth Splash */
+    /* Splash Overlay */
     #nyOverlay {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle at top, #172554 0%, #000000 68%);
-      z-index: 999; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; text-align: center; padding: 24px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at top, #172554 0%, #090d16 65%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; transition: opacity 0.5s ease, visibility 0.5s ease;
     }
     #nyOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    #nyCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .ny-content { position: relative; z-index: 2; max-width: 400px; }
+    #fireworks { position: absolute; inset: 0; pointer-events: none; }
+    .ny-content { position: relative; z-index: 2; max-width: 480px; }
     .ny-badge {
-      display: inline-block; padding: 6px 14px; border-radius: 99px; font-size: 0.76rem;
-      font-weight: 600; color: var(--gold); background: rgba(251,191,36,0.12);
-      border: 1px solid rgba(251,191,36,0.35); margin-bottom: 16px;
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(59,130,246,0.18); border: 1px solid rgba(59,130,246,0.4);
+      color: #93c5fd; font-size: 12px; font-weight: 600; margin-bottom: 18px;
     }
-    .ny-title {
-      font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; line-height: 1.1;
-      background: linear-gradient(135deg, #fff 0%, #93c5fd 50%, #fbbf24 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;
-    }
-    .ny-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
+    .ny-title { font-size: 40px; font-weight: 800; line-height: 1.15; margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff, #93c5fd, #c4b5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .ny-sub { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 28px; }
     .ny-btn {
-      padding: 13px 28px; border-radius: 99px; border: none;
-      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      box-shadow: 0 0 24px var(--accent-glow);
+      padding: 14px 32px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 30px rgba(59,130,246,0.35); transition: transform 0.15s ease;
     }
+    .ny-btn:active { transform: scale(0.96); }
 
-    /* App Shell */
-    .app { display: flex; height: 100dvh; width: 100%; position: relative; }
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
-    .sidebar-backdrop.open { display: block; }
-
-    aside.sidebar {
-      position: fixed; top: 0; left: 0; height: 100%; width: 300px; max-width: 86vw;
-      background: var(--sidebar); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; z-index: 50;
-      transform: translateX(-100%); transition: transform 0.25s ease;
+    /* Layout */
+    .app { display: flex; height: 100vh; width: 100vw; }
+    .sidebar {
+      width: 270px; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px; transition: transform 0.25s ease; z-index: 50;
     }
-    aside.sidebar.open { transform: translateX(0); }
-    @media (min-width: 900px) {
-      aside.sidebar { position: relative; transform: translateX(0); flex-shrink: 0; }
-      .sidebar-backdrop { display: none !important; }
-      #menuBtn { display: none; }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 20px 0 50px rgba(0,0,0,0.6); }
     }
-
-    .sb-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; }
-    .sb-search-box { padding: 8px 12px; border-bottom: 1px solid var(--border); display: none; }
-    .sb-search-box.open { display: block; }
-    .sb-search-box input {
-      width: 100%; padding: 8px 12px; border-radius: 99px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.88rem; outline: none;
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; padding: 6px 4px 16px; }
+    .brand-dot { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 14px; }
+    .new-chat-btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
     }
-
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: transparent; color: var(--text); display: flex; align-items: center;
-      justify-content: center; cursor: pointer; font-size: 1.12rem; flex-shrink: 0;
+    .new-chat-btn:hover { background: #242d42; }
+    .sb-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 12px 6px 6px; }
+    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .chat-item {
+      padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .icon-btn:hover { background: var(--surface); }
-
-    .sb-scroll { flex: 1; overflow-y: auto; padding: 10px; }
-    .sb-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 12px 10px 6px; font-weight: 600; }
+    .chat-item.active, .chat-item:hover { background: var(--surface-2); color: var(--text); }
+    .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sb-item {
-      width: 100%; display: flex; align-items: center; gap: 12px;
-      padding: 10px 12px; border-radius: 10px; border: none;
-      background: transparent; color: var(--text); font-size: 0.92rem;
-      text-align: left; cursor: pointer; margin-bottom: 2px;
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: none; background: transparent;
+      color: var(--text); font-size: 13px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
     }
-    .sb-item:hover { background: var(--surface); }
-    .sb-item.active { background: var(--surface-hover); color: #93c5fd; font-weight: 600; }
+    .sb-item:hover { background: var(--surface-2); }
+    .sb-footer { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
 
-    .history-row { display: flex; align-items: center; justify-content: space-between; border-radius: 10px; margin-bottom: 2px; padding-right: 4px; }
-    .history-row:hover { background: var(--surface); }
-    .history-row.active { background: var(--surface-hover); }
-    .history-btn {
-      flex: 1; min-width: 0; padding: 10px 12px; border: none; background: transparent;
-      color: #d4d4d8; font-size: 0.88rem; text-align: left; cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative; }
+    .topbar {
+      height: 58px; border-bottom: 1px solid var(--border); background: rgba(11,14,20,0.85);
+      backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
     }
-    .history-more {
-      width: 30px; height: 30px; border: none; background: transparent; color: var(--muted);
-      border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-
-    .sb-footer { border-top: 1px solid var(--border); padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .pro-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(59,130,246,0.18));
-      border: 1px solid rgba(251,191,36,0.45); color: var(--gold);
-      padding: 8px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .new-chat-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--accent); color: #fff; border: none;
-      padding: 9px 16px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
-    }
-
-    /* Main Area */
-    main.chat-area { flex: 1; display: flex; flex-direction: column; height: 100dvh; min-width: 0; background: var(--bg); }
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #141416; flex-shrink: 0; }
-    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; }
+    @media (max-width: 768px) { .menu-btn { display: block; } }
     .model-pill {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
-      border: 1px solid var(--border); padding: 6px 12px; border-radius: 99px;
-      font-size: 0.86rem; font-weight: 600; color: var(--text); cursor: pointer;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: #cbd5e1;
     }
-    .topbar-right { display: flex; align-items: center; gap: 4px; }
 
-    /* Chat Messages */
-    .messages { flex: 1; overflow-y: auto; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
-    .welcome-screen { margin: auto; max-width: 520px; width: 100%; text-align: center; padding: 20px 8px; }
-    .welcome-screen h1 { font-size: clamp(1.55rem, 6vw, 2.2rem); font-weight: 700; margin-bottom: 10px; }
-    .welcome-screen p { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
-    .quick-chips { display: flex; flex-direction: column; gap: 10px; }
+    /* Chat Area */
+    .messages { flex: 1; overflow-y: auto; padding: 20px 16px 140px; display: flex; flex-direction: column; gap: 18px; }
+    .welcome-empty {
+      margin: auto; text-align: center; max-width: 520px; padding: 24px;
+    }
+    .welcome-empty h2 { font-size: 28px; margin-bottom: 8px; }
+    .welcome-empty p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .chip {
-      display: flex; align-items: center; gap: 10px; padding: 13px 16px;
-      border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 0.9rem; text-align: left; cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 13px; color: var(--text); cursor: pointer;
     }
+    .chip:hover { border-color: var(--accent); }
 
-    .msg-wrap { max-width: 760px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
-    .msg-user {
-      align-self: flex-end; background: var(--surface); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 20px 20px 4px 20px; max-width: 85%;
-      font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    .msg { display: flex; gap: 12px; max-width: 820px; width: 100%; margin: 0 auto; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
     }
-    .msg-ai { align-self: flex-start; width: 100%; font-size: 0.96rem; line-height: 1.6; color: #f4f4f5; white-space: pre-wrap; word-break: break-word; }
-    .ai-header { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .ai-img-wrap {
-      margin-top: 8px; max-width: 360px; width: 100%;
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface);
+    .msg.user .avatar { background: #334155; }
+    .msg.bot .avatar { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .bubble-wrap { max-width: 82%; display: flex; flex-direction: column; gap: 6px; }
+    .bubble {
+      padding: 12px 16px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
     }
-    .ai-img-wrap img { display: block; width: 100%; height: auto; min-height: 220px; object-fit: cover; }
-    .ai-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .ai-act-btn {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      font-size: 0.78rem; padding: 5px 10px; border-radius: 8px; cursor: pointer; text-decoration: none;
-    }
-    .ai-act-btn:hover { background: var(--surface); color: var(--text); }
-    .msg-sys { align-self: center; color: var(--muted); font-size: 0.82rem; background: var(--surface); padding: 8px 14px; border-radius: 10px; text-align: center; }
+    .msg.user .bubble { background: #1e293b; border-bottom-right-radius: 4px; }
+    .msg.bot .bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble img { max-width: 100%; border-radius: 12px; margin-top: 8px; display: block; }
 
-    /* Bottom Composer */
-    .composer-wrap { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); background: var(--bg); flex-shrink: 0; }
-    .style-row {
-      max-width: 760px; margin: 0 auto 8px; display: none; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    /* Gemini-style Action Bar */
+    .action-bar { display: flex; gap: 4px; align-items: center; padding-left: 4px; }
+    .act-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 14px;
+      padding: 5px 7px; border-radius: 8px; cursor: pointer;
     }
-    .style-row.open { display: flex; }
-    .style-chip {
-      white-space: nowrap; padding: 5px 12px; border-radius: 99px; font-size: 0.78rem;
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
-    }
-    .style-chip.active { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.12); }
+    .act-btn:hover { background: var(--surface-2); color: var(--text); }
 
+    /* Composer */
+    .composer-wrap {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 12px 16px 18px; background: linear-gradient(transparent, var(--bg) 35%);
+    }
     .composer {
-      max-width: 760px; margin: 0 auto; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 26px;
-      padding: 6px 8px 6px 10px; display: flex; align-items: flex-end; gap: 6px;
+      max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 8px 10px; display: flex; align-items: flex-end; gap: 8px;
     }
     .composer textarea {
-      flex: 1; background: transparent; border: none; color: var(--text);
-      font-size: 0.98rem; line-height: 1.4; max-height: 120px; padding: 9px 4px; resize: none; outline: none;
+      flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px;
+      resize: none; max-height: 120px; padding: 6px 4px; outline: none; line-height: 1.4;
     }
-    .send-circle {
-      width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: var(--accent); color: #fff; font-size: 1.1rem;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: none; background: var(--surface-2);
+      color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
     }
-    .send-circle:disabled { opacity: 0.45; }
-    .mic-active { background: rgba(239,68,68,0.25) !important; color: #f87171 !important; animation: pulse 1s infinite; }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .send-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
 
-    /* Bottom Sheets (+ Tools & Chat Actions) */
-    .sheet-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      z-index: 250; align-items: flex-end; justify-content: center;
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none;
+      align-items: center; justify-content: center; z-index: 200; padding: 16px;
     }
-    .sheet-overlay.open { display: flex; }
-    .sheet {
-      width: 100%; max-width: 500px; background: #141416;
-      border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
-      padding: 12px 16px max(22px, env(safe-area-inset-bottom)); max-height: 82vh; overflow-y: auto;
-    }
-    .sheet-handle { width: 42px; height: 4px; background: #3f3f46; border-radius: 99px; margin: 0 auto 14px; }
-    .sheet-title { font-size: 0.85rem; color: var(--muted); padding: 0 10px 10px; }
-    .sheet-btn {
-      width: 100%; display: flex; align-items: center; gap: 14px;
-      padding: 13px 12px; border: none; background: transparent;
-      color: var(--text); font-size: 0.95rem; border-radius: 12px; cursor: pointer; text-align: left;
-    }
-    .sheet-btn:hover { background: var(--surface); }
-    .sheet-btn.danger { color: var(--danger); }
-    .sheet-sub { display: block; font-size: 0.78rem; color: var(--muted); }
-
-    /* Modals */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      justify-content: center; align-items: center; padding: 20px; z-index: 260;
-    }
-    .modal-overlay.open { display: flex; }
+    .modal-bg.show { display: flex; }
     .modal {
-      background: var(--sidebar); border: 1px solid var(--border); border-radius: 18px;
-      width: 100%; max-width: 410px; padding: 22px; position: relative; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 420px; padding: 20px;
     }
-    .close-btn { position: absolute; top: 12px; right: 14px; background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    .form-group input, .form-group textarea, .form-group select {
+    .modal h3 { margin-bottom: 12px; font-size: 18px; }
+    .modal label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    .modal input, .modal select {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.92rem; outline: none;
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
     }
-    .btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.86rem; font-weight: 500; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: var(--danger); }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    .plan-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 12px;
-    }
-    .plan-card.pro { border-color: rgba(251,191,36,0.55); background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(59,130,246,0.08)); }
-    .plan-price { font-size: 1.35rem; font-weight: 800; margin: 4px 0 8px; }
-    .auth-msg { font-size: 0.82rem; margin-top: 10px; text-align: center; }
-    .auth-msg.error { color: #f87171; }
-    .auth-msg.success { color: var(--success); }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .btn { padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); }
   </style>
 </head>
 <body>
 
-  <!-- Smooth New Year 2027 Animation -->
+  <!-- New Year 2027 Splash Screen -->
   <div id="nyOverlay">
-    <canvas id="nyCanvas"></canvas>
+    <canvas id="fireworks"></canvas>
     <div class="ny-content">
-      <div class="ny-badge">✨ 2027 Edition</div>
-      <div class="ny-title">Welcome to ATLAS AI</div>
-      <p class="ny-sub">Fast Streaming · Real Images · 10 AI Voices</p>
+      <div class="ny-badge">✨ ATLAS AI • v6.0</div>
+      <h1 class="ny-title">Welcome to<br>ATLAS AI</h1>
+      <p class="ny-sub">Fast answers, real-time image generation, voice playback & smart chat history — built by Umashankar Kumar.</p>
       <button class="ny-btn" onclick="dismissNewYear()">Start Chatting →</button>
     </div>
   </div>
 
-  <div class="app">
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <!-- Your Personal Intro Audio -->
+  <audio id="introAudio" src="Welcome.mp3" preload="auto"></audio>
 
+  <div class="app">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sb-top">
-        <div class="brand">
-          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
-            <rect width="64" height="64" rx="16" fill="#18181b" stroke="#60A5FA" stroke-width="3"/>
-            <path d="M32 14L47 47H39.5L36 39H28L24.5 47H17L32 14ZM32 24.5L29.5 32.5H34.5L32 24.5Z" fill="#60A5FA"/>
-          </svg>
-          <span>ATLAS AI</span>
-        </div>
-        <div style="display:flex; gap:2px;">
-          <button class="icon-btn" onclick="toggleSearch()" title="Search">🔍</button>
-          <button class="icon-btn" onclick="toggleSidebar(false)" title="Close">✕</button>
-        </div>
+      <div class="brand">
+        <div class="brand-dot">A</div>
+        <span>ATLAS AI</span>
       </div>
+      <button class="new-chat-btn" onclick="newChat()">＋ New Chat</button>
 
-      <div class="sb-search-box" id="searchBox">
-        <input type="text" id="searchInput" placeholder="Search chats..." oninput="renderHistory()" />
-      </div>
+      <div class="sb-section">Chats</div>
+      <div class="chat-list" id="chatList"></div>
 
-      <div class="sb-scroll">
-        <div id="sidebarModules"></div>
-        <button class="sb-item" onclick="openCustomiseModal()"><span>🎛️</span><span>Customise</span></button>
-        <button class="sb-item" onclick="openVoiceModal()"><span>🗣️</span><span>AI Voices (10)</span></button>
-        <button class="sb-item" onclick="openPlansModal()"><span>👑</span><span>Upgrade to Pro</span></button>
-
-        <div class="sb-label">Pinned &amp; Recent</div>
-        <div id="historyList"></div>
-      </div>
+      <div class="sb-section">Tools</div>
+      <button class="sb-item" onclick="playIntroVoice()"><span>🎙️</span><span>Play Intro Voice</span></button>
+      <button class="sb-item" onclick="openModal('imgModal')"><span>🎨</span><span>Generate Image</span></button>
+      <button class="sb-item" onclick="openModal('voiceModal')"><span>🔊</span><span>AI Voice Settings</span></button>
+      <button class="sb-item" onclick="openModal('keyModal')"><span>🔑</span><span>API Key Settings</span></button>
 
       <div class="sb-footer">
-        <button class="icon-btn" onclick="openSettingsModal()" title="Settings" style="background:var(--surface);">⚙️</button>
-        <button class="pro-pill" onclick="openPlansModal()">👑 Pro</button>
-        <button class="new-chat-pill" onclick="newChat()">✎ Chat</button>
+        <div style="font-size:11px; color:var(--muted); padding:0 6px;">© 2026–2027 Umashankar Kumar</div>
       </div>
     </aside>
 
-    <!-- Main Chat Area -->
-    <main class="chat-area">
+    <!-- Main Chat -->
+    <main class="main">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn" id="menuBtn" onclick="toggleSidebar(true)" title="Menu">☰</button>
-          <button class="model-pill" onclick="toggleSidebar(true)">
-            <span id="activeModuleName">AI Chat</span>
-            <span style="color:var(--muted); font-size:0.75rem;">▾</span>
-          </button>
+          <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+          <span style="font-weight:700;">ATLAS AI</span>
+          <span class="model-pill">gemini-2.0-flash</span>
         </div>
-        <div class="topbar-right">
-          <button class="icon-btn" onclick="openVoiceModal()" title="AI Voice">🗣️</button>
-          <button class="icon-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
-        </div>
+        <button class="btn btn-ghost" onclick="playIntroVoice()" title="Play Intro">🎙️</button>
       </header>
 
       <div class="messages" id="messages"></div>
 
       <div class="composer-wrap">
-        <!-- Trending Image Styles Bar (Visible in Images mode) -->
-        <div class="style-row" id="styleRow">
-          <button class="style-chip active" onclick="setImgStyle('realistic ultra-detailed photo, 4k', this)">📸 Realistic</button>
-          <button class="style-chip" onclick="setImgStyle('3D Pixar Disney animation style, vibrant', this)">🎬 3D Animation</button>
-          <button class="style-chip" onclick="setImgStyle('trending anime art style, cinematic lighting', this)">✨ Anime</button>
-          <button class="style-chip" onclick="setImgStyle('cyberpunk neon futuristic viral aesthetic', this)">⚡ Trending Neon</button>
-          <button class="style-chip" onclick="setImgStyle('minimalist clean graphic design poster draft', this)">🎨 Draft Poster</button>
+        <div class="composer">
+          <button class="icon-btn" onclick="openModal('imgModal')" title="Generate Image">🎨</button>
+          <textarea id="promptInput" rows="1" placeholder="Ask ATLAS AI anything..."></textarea>
+          <button class="icon-btn send-btn" onclick="sendMessage()" title="Send">➤</button>
         </div>
-
-        <form class="composer" id="composerForm">
-          <button type="button" class="icon-btn" onclick="openPlusSheet()" title="Tools">＋</button>
-          <textarea id="chatInput" rows="1" placeholder="Ask ATLAS AI..." enterkeyhint="send"></textarea>
-          <button type="button" class="icon-btn" id="voiceBtn" onclick="startVoice()" title="Mic">🎤</button>
-          <button type="submit" class="send-circle" id="sendBtn" title="Send">↑</button>
-        </form>
       </div>
     </main>
   </div>
 
-  <!-- Plus (+) Tools Sheet (Gemini Style) -->
-  <div class="sheet-overlay" id="plusSheet" onclick="if(event.target===this) closePlusSheet()">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title">Create &amp; Tools</div>
-      <button class="sheet-btn" onclick="selectModeFromSheet('image')"><span>🖼️</span><div><strong>Create Images</strong><span class="sheet-sub">Real photos, 3D animation &amp; trending drafts</span></div></button>
-      <button class="sheet-btn" onclick="selectModeFromSheet('video')"><span>🎬</span><div><strong>Video &amp; Animation Script</strong><span class="sheet-sub">Trending reels &amp; shorts scripts</span></div></button>
-      <button class="sheet-btn" onclick="selectModeFromSheet('research')"><span>🔎</span><div><strong>Deep Research</strong><span class="sheet-sub">Detailed bullet summaries</span></div></button>
-      <button class="sheet-btn" onclick="selectModeFromSheet('coding')"><span>💻</span><div><strong>Canvas / Coding</strong><span class="sheet-sub">Clean HTML, JS &amp; web code</span></div></button>
-      <button class="sheet-btn" onclick="selectModeFromSheet('students')"><span>🎓</span><div><strong>Guided Learning</strong><span class="sheet-sub">Step-by-step study help</span></div></button>
-    </div>
-  </div>
-
-  <!-- Chat Actions Sheet (Share, Pin, Rename, Delete) -->
-  <div class="sheet-overlay" id="chatSheet" onclick="if(event.target===this) closeChatSheet()">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title" id="sheetTitle">Chat options</div>
-      <button class="sheet-btn" onclick="sheetAction('share')"><span>🔗</span><span>Share conversation</span></button>
-      <button class="sheet-btn" onclick="sheetAction('pin')"><span>📌</span><span id="sheetPinLabel">Pin</span></button>
-      <button class="sheet-btn" onclick="sheetAction('rename')"><span>✏️</span><span>Rename</span></button>
-      <button class="sheet-btn danger" onclick="sheetAction('delete')"><span>🗑️</span><span>Delete</span></button>
-    </div>
-  </div>
-
-  <!-- 10 AI Voices Modal (5 Male + 5 Female) -->
-  <div class="modal-overlay" id="voiceModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <!-- Image Modal -->
+  <div class="modal-bg" id="imgModal">
     <div class="modal">
-      <button class="close-btn" onclick="document.getElementById('voiceModal').classList.remove('open')">&times;</button>
-      <h3 style="margin-bottom:6px;">🗣️ Choose AI Voice (10 Voices)</h3>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Apni pasand ki Male ya Female voice select karein aur Test dabakar sunein.</p>
-      <div id="voiceList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-  </div>
-
-  <!-- Paid Plans Modal -->
-  <div class="modal-overlay" id="plansModal" onclick="if(event.target===this) this.classList.remove('open')">
-    <div class="modal">
-      <button class="close-btn" onclick="document.getElementById('plansModal').classList.remove('open')">&times;</button>
-      <h3 style="margin-bottom:12px;">👑 ATLAS AI Plans</h3>
-      <div class="plan-card">
-        <strong>Free Plan</strong>
-        <div class="plan-price">₹0 <span style="font-size:0.8rem;color:var(--muted);">/month</span></div>
-        <p style="font-size:0.82rem;color:var(--muted);">Standard Chat, Image Generator, 10 AI Voices &amp; Mic.</p>
-      </div>
-      <div class="plan-card pro">
-        <strong style="color:var(--gold);">ATLAS AI Pro</strong>
-        <div class="plan-price">₹199 <span style="font-size:0.8rem;color:var(--muted);">/month</span></div>
-        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Ultra-fast priority speed, HD Image Drafting, Unlimited saved chats &amp; Custom AI modes.</p>
-        <button class="btn btn-primary" style="width:100%;" onclick="alert('Payment integration ke liye apna Razorpay/UPI link yahan connect karein.')">Upgrade to Pro</button>
+      <h3>🎨 Generate AI Image</h3>
+      <label>Image Prompt</label>
+      <input type="text" id="imgPrompt" placeholder="e.g., futuristic Patna skyline at sunset" />
+      <label>Style</label>
+      <select id="imgStyle">
+        <option value="photorealistic, 8k, ultra detailed">Realistic 8K</option>
+        <option value="anime style, vibrant colors, studio ghibli">Anime</option>
+        <option value="cyberpunk neon, sci-fi, cinematic lighting">Cyberpunk</option>
+        <option value="3d render, pixar style, smooth lighting">3D Render</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('imgModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="generateImage()">Generate</button>
       </div>
     </div>
   </div>
 
-  <!-- Customise Modal -->
-  <div class="modal-overlay" id="customiseModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <!-- Voice Modal -->
+  <div class="modal-bg" id="voiceModal">
     <div class="modal">
-      <button class="close-btn" onclick="document.getElementById('customiseModal').classList.remove('open')">&times;</button>
-      <h3 style="margin-bottom:6px;">🎛️ Customise</h3>
-      <div class="form-group">
-        <label>Aapka Naam</label>
-        <input type="text" id="custName" placeholder="e.g. Sudhir" />
+      <h3>🔊 AI Voice Settings</h3>
+      <label>Select Browser Voice</label>
+      <select id="voiceSelect"></select>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('voiceModal')">Close</button>
+        <button class="btn btn-primary" onclick="saveVoice()">Save</button>
       </div>
-      <div class="form-group">
-        <label>AI Reply Style</label>
-        <textarea id="custPrompt" rows="4" placeholder="e.g. Always reply crisp and direct in Hinglish."></textarea>
-      </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="saveCustomise()">Save</button>
-      <div class="auth-msg" id="custMsg"></div>
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <!-- API Key Modal -->
+  <div class="modal-bg" id="keyModal">
     <div class="modal">
-      <button class="close-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">&times;</button>
-      <h3 style="margin-bottom:12px;">⚙️ Settings</h3>
-      <div class="form-group">
-        <label>Gemini API Key</label>
-        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      <h3>🔑 Gemini API Key</h3>
+      <label>Paste your Google AI Studio API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('keyModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
       </div>
-      <div class="toggle-row">
-        <span>Response Speed</span>
-        <select id="speedSelect" style="width:auto; padding:6px 10px;">
-          <option value="512">⚡ Ultra Fast</option>
-          <option value="1024">🚀 Balanced</option>
-          <option value="2048">📖 Detailed</option>
-        </select>
-      </div>
-      <div class="toggle-row">
-        <span>🔊 Auto-Speak Replies</span>
-        <input type="checkbox" id="autoSpeakToggle" style="width:20px; height:20px;" />
-      </div>
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="saveSettings()">Save Settings</button>
-      </div>
-      <div style="margin-top:10px;">
-        <button class="btn btn-danger" style="width:100%;" onclick="clearAllChats()">🗑️ Delete All Chats</button>
-      </div>
-      <p style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:14px;">Built by Umashankar Kumar</p>
-      <div class="auth-msg" id="settingsMsg"></div>
     </div>
   </div>
 
   <script>
-    const API_STORAGE_KEY = "atlas_gemini_api_key";
-    const HISTORY_KEY = "atlas_chat_sessions_v5";
-    const CUSTOMISE_KEY = "atlas_customise_v5";
-    const SETTINGS_KEY = "atlas_settings_v5";
-    const VOICE_KEY = "atlas_voice_id_v5";
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
-
-    // 10 AI Voice Profiles (5 Male + 5 Female)
-    const AI_VOICES = [
-      { id: "v1", name: "Aarav (Male · Hindi)", lang: "hi-IN", pitch: 0.9, rate: 1.0, gender: "Male" },
-      { id: "v2", name: "Ananya (Female · Hindi)", lang: "hi-IN", pitch: 1.25, rate: 1.0, gender: "Female" },
-      { id: "v3", name: "Rohan (Male · Indian English)", lang: "en-IN", pitch: 0.88, rate: 1.02, gender: "Male" },
-      { id: "v4", name: "Priya (Female · Indian English)", lang: "en-IN", pitch: 1.22, rate: 1.0, gender: "Female" },
-      { id: "v5", name: "Kabir (Male · Deep Voice)", lang: "hi-IN", pitch: 0.72, rate: 0.95, gender: "Male" },
-      { id: "v6", name: "Meera (Female · Soft & Calm)", lang: "hi-IN", pitch: 1.15, rate: 0.92, gender: "Female" },
-      { id: "v7", name: "Alex (Male · US English)", lang: "en-US", pitch: 0.92, rate: 1.04, gender: "Male" },
-      { id: "v8", name: "Sophia (Female · US English)", lang: "en-US", pitch: 1.2, rate: 1.02, gender: "Female" },
-      { id: "v9", name: "Oliver (Male · UK English)", lang: "en-GB", pitch: 0.9, rate: 0.98, gender: "Male" },
-      { id: "v10", name: "Emma (Female · UK English)", lang: "en-GB", pitch: 1.2, rate: 0.98, gender: "Female" }
-    ];
-
-    let selectedVoiceId = localStorage.getItem(VOICE_KEY) || "v2";
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"maxTokens":512,"autoSpeak":false}');
-    let customise = JSON.parse(localStorage.getItem(CUSTOMISE_KEY) || '{"name":"","prompt":"Reply clearly, concisely, and naturally in the user language. Do not repeat any owner name."}');
-    let sessions = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    let currentSessionId = null;
-    let activeModuleId = "chat";
-    let activeImgStyle = "realistic ultra-detailed photo, 4k";
-    let sheetTargetId = null;
-
-    // New Year 2027 Confetti
-    const canvas = document.getElementById("nyCanvas");
+    // --- Splash Fireworks ---
+    const canvas = document.getElementById("fireworks");
     const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    const colors = ["#fbbf24", "#60a5fa", "#34d399", "#f472b6", "#fff"];
-    let particles = Array.from({ length: 50 }, () => ({
-      x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
-      r: Math.random() * 3.5 + 1.5, d: Math.random() * 2 + 1,
-      c: colors[Math.floor(Math.random() * colors.length)], t: Math.random() * 6.28
-    }));
-    let animId;
-    function drawConfetti() {
+    let particles = [], animId;
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeCanvas); resizeCanvas();
+    function spawnSpark() {
+      const x = Math.random() * canvas.width, y = Math.random() * canvas.height * 0.55;
+      const color = ["#60a5fa", "#a78bfa", "#34d399", "#fbbf24"][Math.floor(Math.random() * 4)];
+      for (let i = 0; i < 18; i++) {
+        const a = (Math.PI * 2 * i) / 18, sp = Math.random() * 2.5 + 1;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 60, color });
+      }
+    }
+    function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.y += p.d; p.x += Math.sin(p.t) * 0.5; p.t += 0.03;
-        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
-        ctx.beginPath(); ctx.fillStyle = p.c; ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
-      });
-      animId = requestAnimationFrame(drawConfetti);
-    }
-    drawConfetti();
-    function dismissNewYear() { document.getElementById("nyOverlay").classList.add("hidden"); cancelAnimationFrame(animId); }
-
-    // Modules
-    const modules = [
-      { id: "chat", icon: "💬", name: "AI Chat", system: "You are ATLAS AI. Be helpful, fast, and natural." },
-      { id: "image", icon: "🖼️", name: "Images", system: "REAL_IMAGE_GEN" },
-      { id: "research", icon: "🔎", name: "Deep Research", system: "You are a research assistant. Give clear bullet summaries." },
-      { id: "students", icon: "🎓", name: "Students", system: "You are a study assistant. Explain step-by-step." },
-      { id: "video", icon: "🎬", name: "Videos", system: "You write viral short-form scripts with hooks." },
-      { id: "coding", icon: "💻", name: "Coding", system: "You give clean, working code." }
-    ];
-
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("open", open);
-      document.getElementById("sidebarBackdrop").classList.toggle("open", open);
-    }
-    function openPlusSheet() { document.getElementById("plusSheet").classList.add("open"); }
-    function closePlusSheet() { document.getElementById("plusSheet").classList.remove("open"); }
-    function selectModeFromSheet(id) {
-      activeModuleId = id;
-      const mod = modules.find(m => m.id === id) || modules[0];
-      document.getElementById("activeModuleName").textContent = mod.name;
-      document.getElementById("styleRow").classList.toggle("open", id === "image");
-      renderModules();
-      closePlusSheet();
-      if (!currentSessionId) renderMessages();
-    }
-    function setImgStyle(style, el) {
-      activeImgStyle = style;
-      document.querySelectorAll(".style-chip").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-    }
-
-    function toggleSearch() {
-      const box = document.getElementById("searchBox");
-      box.classList.toggle("open");
-      if (box.classList.contains("open")) document.getElementById("searchInput").focus();
-      else { document.getElementById("searchInput").value = ""; renderHistory(); }
-    }
-
-    function renderModules() {
-      const el = document.getElementById("sidebarModules");
-      el.innerHTML = "";
-      modules.forEach(m => {
-        const b = document.createElement("button");
-        b.className = "sb-item" + (m.id === activeModuleId ? " active" : "");
-        b.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
-        b.onclick = () => { selectModeFromSheet(m.id); toggleSidebar(false); };
-        el.appendChild(b);
-      });
-    }
-
-    function saveSessions() { localStorage.setItem(HISTORY_KEY, JSON.stringify(sessions.slice(0, 40))); renderHistory(); }
-    function renderHistory() {
-      const el = document.getElementById("historyList");
-      const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
-      el.innerHTML = "";
-      const filtered = sessions.filter(s => !q || s.title.toLowerCase().includes(q)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-      if (!filtered.length) { el.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);padding:8px 12px;">No chats</div>`; return; }
-      filtered.forEach(s => {
-        const row = document.createElement("div");
-        row.className = "history-row" + (s.id === currentSessionId ? " active" : "");
-        const btn = document.createElement("button");
-        btn.className = "history-btn"; btn.textContent = (s.pinned ? "📌 " : "") + s.title;
-        btn.onclick = () => {
-          currentSessionId = s.id;
-          selectModeFromSheet(s.moduleId || "chat");
-          renderHistory(); renderMessages(); toggleSidebar(false);
-        };
-        const more = document.createElement("button");
-        more.className = "history-more"; more.textContent = "⋮";
-        more.onclick = (e) => { e.stopPropagation(); openChatSheet(s.id); };
-        row.appendChild(btn); row.appendChild(more); el.appendChild(row);
-      });
-    }
-
-    function openChatSheet(id) {
-      const s = sessions.find(x => x.id === id); if (!s) return;
-      sheetTargetId = id;
-      document.getElementById("sheetTitle").textContent = s.title;
-      document.getElementById("sheetPinLabel").textContent = s.pinned ? "Unpin" : "Pin";
-      document.getElementById("chatSheet").classList.add("open");
-    }
-    function closeChatSheet() { document.getElementById("chatSheet").classList.remove("open"); sheetTargetId = null; }
-    function sheetAction(type) {
-      const s = sessions.find(x => x.id === sheetTargetId); if (!s) return closeChatSheet();
-      if (type === "pin") { s.pinned = !s.pinned; saveSessions(); }
-      else if (type === "rename") { const n = prompt("Rename chat:", s.title); if (n && n.trim()) { s.title = n.trim(); saveSessions(); } }
-      else if (type === "delete") {
-        if (confirm("Delete this chat?")) {
-          sessions = sessions.filter(x => x.id !== s.id);
-          if (currentSessionId === s.id) { currentSessionId = null; renderMessages(); }
-          saveSessions();
-        }
-      } else if (type === "share") {
-        const text = s.messages.map(m => `${m.role === "user" ? "Me" : "ATLAS AI"}: ${m.text || m.url}`).join("\n\n");
-        if (navigator.share) navigator.share({ title: s.title, text });
-        else { navigator.clipboard.writeText(text); alert("Copied!"); }
+      if (Math.random() < 0.04) spawnSpark();
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life--;
+        ctx.globalAlpha = p.life / 60; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
       }
-      closeChatSheet();
+      animId = requestAnimationFrame(loop);
     }
+    loop();
 
-    // 10 AI Voices Picker & Real Speech
-    function speakText(text, customVoiceObj = null) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const vObj = customVoiceObj || AI_VOICES.find(v => v.id === selectedVoiceId) || AI_VOICES[0];
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = vObj.lang; u.pitch = vObj.pitch; u.rate = vObj.rate;
-      const voices = window.speechSynthesis.getVoices();
-      const matched = voices.find(v => v.lang.startsWith(vObj.lang));
-      if (matched) u.voice = matched;
-      window.speechSynthesis.speak(u);
-    }
-
-    function openVoiceModal() {
-      const list = document.getElementById("voiceList");
-      list.innerHTML = "";
-      AI_VOICES.forEach(v => {
-        const row = document.createElement("div");
-        row.style.cssText = `display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid ${v.id===selectedVoiceId?'#3b82f6':'#27272a'};background:${v.id===selectedVoiceId?'rgba(59,130,246,0.12)':'#18181b'};`;
-        row.innerHTML = `<div style="cursor:pointer;flex:1;" onclick="selectVoice('${v.id}')">
-          <div style="font-size:0.9rem;font-weight:600;">${v.gender==='Male'?'👨':'👩'} ${v.name}</div>
-        </div>
-        <button class="btn" style="padding:5px 10px;font-size:0.78rem;" onclick="speakText('Namaste, main ATLAS AI hoon.', AI_VOICES.find(x=>x.id==='${v.id}'))">▶ Test</button>`;
-        list.appendChild(row);
-      });
-      document.getElementById("voiceModal").classList.add("open");
-      toggleSidebar(false);
-    }
-    function selectVoice(id) {
-      selectedVoiceId = id;
-      localStorage.setItem(VOICE_KEY, id);
-      openVoiceModal();
-    }
-
-    function openPlansModal() { document.getElementById("plansModal").classList.add("open"); toggleSidebar(false); }
-    function openCustomiseModal() {
-      document.getElementById("custName").value = customise.name || "";
-      document.getElementById("custPrompt").value = customise.prompt || "";
-      document.getElementById("custMsg").textContent = "";
-      document.getElementById("customiseModal").classList.add("open");
-      toggleSidebar(false);
-    }
-    function saveCustomise() {
-      customise = { name: document.getElementById("custName").value.trim(), prompt: document.getElementById("custPrompt").value.trim() };
-      localStorage.setItem(CUSTOMISE_KEY, JSON.stringify(customise));
-      document.getElementById("custMsg").textContent = "Saved!";
-      document.getElementById("custMsg").className = "auth-msg success";
-      setTimeout(() => document.getElementById("customiseModal").classList.remove("open"), 500);
-    }
-    function openSettingsModal() {
-      document.getElementById("apiKeyInput").value = localStorage.getItem(API_STORAGE_KEY) || "";
-      document.getElementById("speedSelect").value = String(settings.maxTokens || 512);
-      document.getElementById("autoSpeakToggle").checked = Boolean(settings.autoSpeak);
-      document.getElementById("settingsMsg").textContent = "";
-      document.getElementById("settingsModal").classList.add("open");
-      toggleSidebar(false);
-    }
-    function saveSettings() {
-      const k = document.getElementById("apiKeyInput").value.trim();
-      if (k) localStorage.setItem(API_STORAGE_KEY, k);
-      settings = { maxTokens: Number(document.getElementById("speedSelect").value), autoSpeak: document.getElementById("autoSpeakToggle").checked };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      document.getElementById("settingsMsg").textContent = "Saved!";
-      document.getElementById("settingsMsg").className = "auth-msg success";
-      setTimeout(() => document.getElementById("settingsModal").classList.remove("open"), 500);
-    }
-    function clearAllChats() {
-      if (confirm("Delete all chats?")) { sessions = []; currentSessionId = null; saveSessions(); renderMessages(); document.getElementById("settingsModal").classList.remove("open"); }
-    }
-
-    function newChat() { currentSessionId = null; renderHistory(); renderMessages(); toggleSidebar(false); }
-    function getCurrentSession() { return sessions.find(s => s.id === currentSessionId); }
-
-    function renderMessages() {
-      const box = document.getElementById("messages");
-      const session = getCurrentSession();
-      if (!session || !session.messages.length) {
-        const mod = modules.find(m => m.id === activeModuleId);
-        const isImg = mod.id === "image";
-        box.innerHTML = `<div class="welcome-screen">
-          <h1>${mod.icon} ${mod.name}</h1>
-          <p>${isImg ? "Trending styles & free real AI images" : "What can I help with today?"}</p>
-          <div class="quick-chips">
-            ${isImg ? `
-              <button class="chip" onclick="useChip('Futuristic Indian city at night, glowing neon lights')">🌃 Neon Futuristic City</button>
-              <button class="chip" onclick="useChip('Cute 3D animated character waving hello, studio light')">🎬 3D Animated Character</button>
-            ` : `
-              <button class="chip" onclick="useChip('Ek trending YouTube Shorts script likho')">🎬 Trending Shorts script</button>
-              <button class="chip" onclick="useChip('Mujhe simple Hinglish mein kuch naya sikhao')">💡 Learn something new</button>
-            `}
-          </div>
-        </div>`;
-        return;
-      }
-      box.innerHTML = "";
-      session.messages.forEach(m => {
-        const wrap = document.createElement("div"); wrap.className = "msg-wrap";
-        if (m.role === "user") {
-          const d = document.createElement("div"); d.className = "msg-user"; d.textContent = m.text; wrap.appendChild(d);
-        } else if (m.role === "image") {
-          const d = document.createElement("div"); d.className = "msg-ai";
-          d.innerHTML = `<div class="ai-header">✦ ATLAS AI · Image</div>
-            <div class="ai-img-wrap"><img src="${m.url}" alt="AI Image" loading="lazy" /></div>
-            <div class="ai-actions"><a class="ai-act-btn" href="${m.url}" target="_blank" download="atlas-ai.png">⬇ Download</a></div>`;
-          wrap.appendChild(d);
-        } else if (m.role === "ai") {
-          const d = document.createElement("div"); d.className = "msg-ai";
-          d.innerHTML = `<div class="ai-header">✦ ATLAS AI</div><div class="ai-text"></div>`;
-          d.querySelector(".ai-text").textContent = m.text;
-          const act = document.createElement("div"); act.className = "ai-actions";
-          const cp = document.createElement("button"); cp.className = "ai-act-btn"; cp.textContent = "Copy";
-          cp.onclick = () => { navigator.clipboard.writeText(m.text); cp.textContent = "Copied!"; setTimeout(() => cp.textContent = "Copy", 1200); };
-          const sp = document.createElement("button"); sp.className = "ai-act-btn"; sp.textContent = "🔊 Listen";
-          sp.onclick = () => speakText(m.text);
-          act.appendChild(cp); act.appendChild(sp); d.appendChild(act); wrap.appendChild(d);
-        } else {
-          const d = document.createElement("div"); d.className = "msg-sys"; d.textContent = m.text; wrap.appendChild(d);
-        }
-        box.appendChild(wrap);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function useChip(t) { document.getElementById("chatInput").value = t; sendMessage(t); }
-    const inputEl = document.getElementById("chatInput");
-    inputEl.addEventListener("input", () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px"; });
-    inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(inputEl.value.trim()); } });
-    document.getElementById("composerForm").onsubmit = (e) => { e.preventDefault(); sendMessage(inputEl.value.trim()); };
-
-    async function sendMessage(userText) {
-      if (!userText) return;
-      if (!currentSessionId) {
-        currentSessionId = Date.now().toString();
-        sessions.unshift({ id: currentSessionId, title: userText.slice(0, 32), moduleId: activeModuleId, pinned: false, messages: [] });
-      }
-      const session = getCurrentSession();
-      const mod = modules.find(m => m.id === activeModuleId) || modules[0];
-      session.messages.push({ role: "user", text: userText });
-      inputEl.value = ""; inputEl.style.height = "auto";
-      renderMessages(); saveSessions();
-
-      // Real Free Image Generation with Selected Style
-      if (activeModuleId === "image") {
-        const finalPrompt = `${userText}, ${activeImgStyle}`;
-        const seed = Math.floor(Math.random() * 999999);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
-        session.messages.push({ role: "image", url: imgUrl, text: userText });
-        renderMessages(); saveSessions();
-        return;
-      }
-
-      const apiKey = localStorage.getItem(API_STORAGE_KEY);
-      if (!apiKey) { openSettingsModal(); return; }
-
-      const sendBtn = document.getElementById("sendBtn"); sendBtn.disabled = true;
-      const aiMsg = { role: "ai", text: "⚡" };
-      session.messages.push(aiMsg); renderMessages();
-      const els = document.querySelectorAll(".msg-ai .ai-text");
-      const liveEl = els[els.length - 1];
-      let fullText = "";
-
-      const sysPrompt = `${mod.system} ${customise.name ? "Call user: " + customise.name + "." : ""} ${customise.prompt || ""}`;
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: [{ parts: [{ text: userText }] }],
-            generationConfig: { temperature: 0.65, maxOutputTokens: settings.maxTokens || 512 }
-          })
-        });
-        if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || "API Error"); }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        while (true) {
-          const { done, value } = await reader.read(); if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n"); buffer = lines.pop();
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            const jsonStr = line.slice(6).trim(); if (!jsonStr || jsonStr === "[DONE]") continue;
-            try {
-              const chunk = JSON.parse(jsonStr).candidates?.[0]?.content?.parts?.[0]?.text || "";
-              if (chunk) {
-                fullText += chunk; aiMsg.text = fullText;
-                if (liveEl) { liveEl.textContent = fullText; document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight; }
-              }
-            } catch {}
-          }
-        }
-        if (!fullText) aiMsg.text = "No response.";
-        else if (settings.autoSpeak) speakText(fullText);
-      } catch (err) {
-        session.messages.pop();
-        session.messages.push({ role: "system", text: "Error: " + err.message });
-      } finally {
-        sendBtn.disabled = false; renderMessages(); saveSessions();
-      }
-    }
-
-    // Working Mic with Visual Pulse
-    function startVoice() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("Voice input not supported in this browser."); return; }
-      const btn = document.getElementById("voiceBtn");
-      const rec = new SR();
-      rec.lang = "hi-IN";
-      btn.classList.add("mic-active");
-      rec.onresult = (e) => { inputEl.value = e.results[0][0].transcript; };
-      rec.onerror = () => btn.classList.remove("mic-active");
-      rec.onend = () => btn.classList.remove("mic-active");
-      rec.start();
-    }
-
-    renderModules(); renderHistory(); renderMessages();
-  </script>
-<audio id="introAudio" src="Welcome.mp3" preload="auto"></audio>
-<script>
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest(".ny-btn")) {
+    // --- Play Personal Welcome.mp3 ---
+    window.playIntroVoice = () => {
       const audio = document.getElementById("introAudio");
       if (audio) {
         audio.currentTime = 0;
-        audio.play().catch(err => console.log("Audio error:", err));
+        audio.play().catch(err => console.log("Audio play blocked:", err));
       }
-    }
-  });
-</script>
+    };
 
+    window.dismissNewYear = () => {
+      document.getElementById("nyOverlay").classList.add("hidden");
+      cancelAnimationFrame(animId);
+      playIntroVoice();
+    };
+
+    // --- State & Storage ---
+    let chats = JSON.parse(localStorage.getItem("atlas_chats_v6") || "[]");
+    let currentChatId = localStorage.getItem("atlas_current_chat") || null;
+    let apiKey = localStorage.getItem("atlas_gemini_key") || "";
+    let selectedVoice = localStorage.getItem("atlas_voice") || "";
+
+    function saveState() {
+      localStorage.setItem("atlas_chats_v6", JSON.stringify(chats));
+      if (currentChatId) localStorage.setItem("atlas_current_chat", currentChatId);
+    }
+
+    function getCurrentChat() {
+      let c = chats.find(x => x.id === currentChatId);
+      if (!c) { c = { id: "c_" + Date.now(), title: "New Chat", messages: [] }; chats.unshift(c); currentChatId = c.id; saveState(); }
+      return c;
+    }
+
+    window.newChat = () => {
+      const c = { id: "c_" + Date.now(), title: "New Chat", messages: [] };
+      chats.unshift(c); currentChatId = c.id; saveState(); renderSidebar(); renderMessages();
+      document.getElementById("sidebar").classList.remove("open");
+    };
+
+    window.toggleSidebar = () => document.getElementById("sidebar").classList.toggle("open");
+    window.openModal = (id) => document.getElementById(id).classList.add("show");
+    window.closeModal = (id) => document.getElementById(id).classList.remove("show");
+
+    window.saveApiKey = () => {
+      apiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("atlas_gemini_key", apiKey);
+      closeModal("keyModal");
+      alert("API Key saved!");
+    };
+    document.getElementById("apiKeyInput").value = apiKey;
+
+    // --- Voices ---
+    function loadVoices() {
+      const sel = document.getElementById("voiceSelect");
+      const voices = speechSynthesis.getVoices();
+      sel.innerHTML = voices.map(v => `<option value="${v.name}" ${v.name === selectedVoice ? "selected" : ""}>${v.name} (${v.lang})</option>`).join("");
+    }
+    speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
+    window.saveVoice = () => {
+      selectedVoice = document.getElementById("voiceSelect").value;
+      localStorage.setItem("atlas_voice", selectedVoice);
+      closeModal("voiceModal");
+    };
+
+    function speakText(text) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = speechSynthesis.getVoices().find(x => x.name === selectedVoice);
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    }
+
+    // --- Render ---
+    function renderSidebar() {
+      const list = document.getElementById("chatList");
+      list.innerHTML = chats.map(c => `
+        <div class="chat-item ${c.id === currentChatId ? "active" : ""}" onclick="selectChat('${c.id}')">
+          <span>${c.title}</span>
+        </div>
+      `).join("");
+    }
+    window.selectChat = (id) => {
+      currentChatId = id; saveState(); renderSidebar(); renderMessages();
+      document.getElementById("sidebar").classList.remove("open");
+    };
+
+    function renderMessages() {
+      const box = document.getElementById("messages");
+      const chat = getCurrentChat();
+      if (!chat.messages.length) {
+        box.innerHTML = `
+          <div class="welcome-empty">
+            <h2>Namaste! I'm ATLAS AI</h2>
+            <p>Ask me anything, write scripts, or generate images in seconds.</p>
+            <div class="chips">
+              <button class="chip" onclick="quickAsk('Write a 30-second YouTube Shorts hook about AI')">🎬 Shorts Hook</button>
+              <button class="chip" onclick="quickAsk('Explain quantum computing in simple Hindi')">🧠 Learn Simply</button>
+              <button class="chip" onclick="openModal('imgModal')">🎨 Create Image</button>
+            </div>
+          </div>`;
+        return;
+      }
+      box.innerHTML = chat.messages.map((m, i) => `
+        <div class="msg ${m.role}">
+          <div class="avatar">${m.role === "user" ? "U" : "A"}</div>
+          <div class="bubble-wrap">
+            <div class="bubble">${m.text ? escapeHtml(m.text) : ""}${m.image ? `<img src="${m.image}" alt="AI Image"/>` : ""}</div>
+            ${m.role === "bot" && m.text ? `
+              <div class="action-bar">
+                <button class="act-btn" onclick="speakMsg(${i})" title="Speak">🔊</button>
+                <button class="act-btn" onclick="copyMsg(${i})" title="Copy">📋</button>
+                <button class="act-btn" onclick="this.style.color='#10b981'" title="Like">👍</button>
+                <button class="act-btn" onclick="this.style.color='#ef4444'" title="Dislike">👎</button>
+              </div>` : ""}
+          </div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    window.speakMsg = (i) => speakText(getCurrentChat().messages[i].text);
+    window.copyMsg = (i) => { navigator.clipboard.writeText(getCurrentChat().messages[i].text); alert("Copied!"); };
+    window.quickAsk = (t) => { document.getElementById("promptInput").value = t; sendMessage(); };
+
+    // --- Send Message ---
+    window.sendMessage = async () => {
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const chat = getCurrentChat();
+      if (chat.messages.length === 0) chat.title = text.slice(0, 28);
+      chat.messages.push({ role: "user", text });
+      chat.messages.push({ role: "bot", text: "Thinking..." });
+      saveState(); renderSidebar(); renderMessages();
+
+      const botMsg = chat.messages[chat.messages.length - 1];
+      if (!apiKey) {
+        botMsg.text = "Please add your free Gemini API Key in '🔑 API Key Settings' (left menu) to get live AI answers.";
+        saveState(); renderMessages(); return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+        });
+        const data = await res.json();
+        botMsg.text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received. Check your API key.";
+      } catch (err) {
+        botMsg.text = "Network error: " + err.message;
+      }
+      saveState(); renderMessages();
+    };
+
+    // --- Generate Image (Pollinations.ai) ---
+    window.generateImage = () => {
+      const prompt = document.getElementById("imgPrompt").value.trim();
+      const style = document.getElementById("imgStyle").value;
+      if (!prompt) return;
+      closeModal("imgModal");
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ", " + style)}?width=768&height=768&nologo=true`;
+      const chat = getCurrentChat();
+      chat.messages.push({ role: "user", text: "Generate image: " + prompt });
+      chat.messages.push({ role: "bot", text: "Here is your generated image:", image: url });
+      saveState(); renderMessages();
+    };
+
+    // Enter to send
+    document.getElementById("promptInput").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    renderSidebar(); renderMessages();
+  </script>
 </body>
 </html>
