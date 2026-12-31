@@ -819,5 +819,18 @@
 
     renderModules(); renderHistory(); renderMessages();
   </script>
+<audio id="introAudio" src="Welcome.mp3" preload="auto"></audio>
+<script>
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest(".ny-btn")) {
+      const audio = document.getElementById("introAudio");
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(err => console.log("Audio error:", err));
+      }
+    }
+  });
+</script>
+
 </body>
 </html>
